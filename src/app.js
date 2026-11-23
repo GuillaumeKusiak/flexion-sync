@@ -279,7 +279,7 @@
   $('sp-go').onclick = generateSpike;
   $('sp-copy').onclick = function () {
     var b = this;
-    try { navigator.clipboard.writeText($('sp-pix').textContent); } catch (e) { /* ignore */ }
+    try { navigator.clipboard.writeText($('sp-pix').textContent).catch(function () {}); } catch (e) { /* clipboard refused */ }
     b.textContent = t('spike.copied');
     setTimeout(function () { b.textContent = t('spike.copy'); }, 1500);
   };
