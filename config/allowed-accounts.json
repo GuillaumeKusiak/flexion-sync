@@ -1,0 +1,6 @@
+[
+  { "email": "eudes.demo@flexion.test", "allowed": true },
+  { "email": "filha1.demo@flexion.test", "allowed": true },
+  { "email": "filha2.demo@flexion.test", "allowed": true },
+  { "email": "visitante@gmail.test", "allowed": false }
+]

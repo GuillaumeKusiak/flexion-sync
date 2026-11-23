@@ -1,0 +1,9 @@
+{
+  "_comment": "Column names in the Flexion Google Sheet. Change the right-hand side if the sheet uses other headers. Needs Validation against a real copy of the sheet.",
+  "date": "Data",
+  "start": "Início",
+  "end": "Fim",
+  "student": "Aluno",
+  "teacher": "Professor",
+  "note": "Observação"
+}
