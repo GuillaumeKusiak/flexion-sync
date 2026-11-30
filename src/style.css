@@ -84,3 +84,23 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px
   .top { padding: 12px; }
   .hide-sm { display: none; }
 }
+
+/* Sprint 2 */
+.top .lang { font-size: 13px; }
+.steps { margin: 4px 0 12px; padding-left: 20px; }
+.steps li { margin: 3px 0; }
+.badge { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 9px; background: #c98a00; color: #fff; font-size: 12px; font-weight: 600; }
+.pill.wait { background: #e8eef9; color: var(--navy); }
+.sw { display: inline-block; width: 14px; height: 14px; border: 1px solid #b8c0cc; border-radius: 3px; vertical-align: -2px; flex: none; }
+.sw.strike { background: linear-gradient(transparent 45%, #333 45%, #333 55%, transparent 55%) #fff; }
+.sw.blank { background: #fff; }
+.legend { list-style: none; padding: 0; margin: 10px 0 14px; }
+.legend li { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; }
+.legend .sw { margin-top: 3px; }
+ul.plain { list-style: none; padding: 0; margin: 4px 0 12px; font-size: 14px; }
+ul.plain li { padding: 3px 0; }
+.item { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; flex-wrap: wrap; }
+.item-main { flex: 1; min-width: 200px; }
+.item-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.btn.file { position: relative; }
+s { color: var(--muted); }

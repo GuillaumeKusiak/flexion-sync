@@ -1,4 +1,32 @@
-# Flexion Sync — Sprint 1 prototype
+# Flexion Sync
+
+Flexion Sync counts, for every student or group, the lessons to bill in a month, read directly from the Flexion school's Google Sheets schedule.
+
+## Sprint 2 (current version)
+
+After Eudes explained his schedule on 23 Nov 2026, the app reads his real format:
+
+- **Input:** the month's sheet downloaded from Google Sheets as **Microsoft Excel (.xlsx)**. CSV loses the colours, so .xlsx is required.
+- **Grid:** one column per day (date in row 1), time slots written `8h - 8h50`, lesson cells merged below each slot.
+- **Rules (from Eudes):** green = held, red (both shades) = not held, light blue = not confirmed yet, yellow = extra lesson (to confirm), fuchsia / orange / white / “Aula” / lunch / meetings = not lessons. A struck-through name in a group = absent student; the group lesson still counts once.
+- **To bill** = green lessons + late cancellations marked by staff in the *To check* tab (how they are written in the sheet is still an open question).
+- **Privacy:** the file is unzipped and read in the browser. Nothing is sent or stored; only the chosen language is remembered.
+- **Languages:** Portuguese (default), French, English, picked from the browser language.
+
+```bash
+npm test           # 65 unit tests (Sprint 1 + Sprint 2)
+npm run lint
+npm run build      # dist/index.html, one self-contained file
+npm run fixtures   # regenerate the anonymised .xlsx samples (needs python3 + openpyxl)
+```
+
+Files added in Sprint 2: `src/xlsx.js` (reader), `src/grid.js` (rules), `scripts/make_fixtures.py`, `data/exemplo-2026-10.xlsx`, `tests/fixtures/mini.xlsx`, `tests/xlsx.test.js`, `tests/grid.test.js`, `tests/i18n2.test.js`, `tests/privacy2.test.js`.
+
+Never commit a real schedule: `.gitignore` excludes `private/` and `*.real.xlsx`.
+
+---
+
+# Sprint 1 notes (kept for history)
 
 Flexion Sync turns the Flexion school's Google Sheets schedule into monthly hours and amounts due per student, so that Eudes's daughters no longer count hours by hand.
 

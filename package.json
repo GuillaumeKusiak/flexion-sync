@@ -1,13 +1,16 @@
 {
   "name": "flexion-sync",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
-  "description": "Monthly hours and amounts due for the Flexion school, from its Google Sheets schedule (Sprint 1 prototype)",
+  "description": "Monthly lesson count for the Flexion school, read from its Google Sheets schedule (Sprint 2)",
   "scripts": {
     "test": "node --test tests/*.test.js",
-    "lint": "node --check src/core.js && node --check src/i18n.js && node --check src/app.js && node --check scripts/build.js",
+    "lint": "node --check src/core.js && node --check src/i18n.js && node --check src/app.js && node --check src/xlsx.js && node --check src/grid.js && node --check scripts/build.js",
     "build": "node scripts/build.js",
-    "sample": "python3 scripts/make_sample.py && python3 scripts/reference_totals.py"
+    "sample": "python3 scripts/make_sample.py && python3 scripts/reference_totals.py",
+    "fixtures": "python3 scripts/make_fixtures.py"
   },
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  }
 }

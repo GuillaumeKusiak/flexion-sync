@@ -7,7 +7,7 @@
 <style>/*STYLE*/</style>
 </head>
 <body>
-<div class="banner" data-i18n="app.demoBanner"></div>
+<div class="banner" data-i18n="app.banner"></div>
 
 <header class="top">
   <div class="brand">
@@ -17,109 +17,94 @@
       <p class="muted" data-i18n="app.tagline"></p>
     </div>
   </div>
-  <div class="top-right">
-    <label class="lang"><span data-i18n="lang.label"></span>
-      <select id="lang"><option value="pt-BR">Português (BR)</option><option value="en">English</option></select>
-    </label>
-    <div id="who" class="who hidden">
-      <span data-i18n="nav.signedAs"></span> <b id="who-email"></b>
-      <button id="logout" class="link" data-i18n="nav.logout"></button>
-    </div>
-  </div>
+  <label class="lang"><span data-i18n="lang.label"></span>
+    <select id="lang"><option value="pt-BR">Português (BR)</option><option value="fr">Français</option><option value="en">English</option></select>
+  </label>
 </header>
 
-<!-- PB-05 access -->
-<main id="login" class="card narrow">
-  <h2 data-i18n="login.title"></h2>
-  <p data-i18n="login.text"></p>
-  <p id="login-msg" class="msg hidden"></p>
-  <button id="google" class="btn google"><span class="g">G</span> <span data-i18n="login.google"></span></button>
-  <div id="picker" class="picker hidden">
-    <p class="muted" data-i18n="login.pick"></p>
-    <ul id="accounts"></ul>
-    <button id="picker-cancel" class="link" data-i18n="login.cancel"></button>
+<nav class="tabs">
+  <button data-tab="import" data-i18n="nav.import"></button>
+  <button data-tab="summary" data-i18n="nav.summary"></button>
+  <button data-tab="review"><span data-i18n="nav.review"></span> <span id="review-badge" class="badge hidden"></span></button>
+  <button data-tab="compare" data-i18n="nav.compare"></button>
+  <button data-tab="rules" data-i18n="nav.rules"></button>
+</nav>
+
+<!-- PB-01: read the grid and its colours -->
+<section id="tab-import" class="card tab">
+  <h2 data-i18n="import.title"></h2>
+  <ol class="steps">
+    <li data-i18n="import.step1"></li>
+    <li data-i18n="import.step2"></li>
+  </ol>
+  <div class="row">
+    <label class="btn file"><span data-i18n="import.file"></span><input id="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+    <button id="sample" class="btn ghost" data-i18n="import.sample"></button>
   </div>
-</main>
+  <div id="sheet-row" class="row hidden"><label><span data-i18n="import.sheet"></span> <select id="sheet"></select></label></div>
+  <div id="import-result"></div>
+</section>
 
-<div id="app" class="hidden">
-  <nav class="tabs">
-    <button data-tab="import" data-i18n="nav.import"></button>
-    <button data-tab="overview" data-i18n="nav.overview"></button>
-    <button data-tab="compare" data-i18n="nav.compare"></button>
-    <button data-tab="spike" data-i18n="nav.spike"></button>
-  </nav>
+<!-- PB-02 + PB-06: lessons per student by Eudes's rules -->
+<section id="tab-summary" class="card tab">
+  <h2 data-i18n="summary.title"></h2>
+  <div id="summary-empty" class="empty" data-i18n="summary.empty"></div>
+  <div id="summary-body">
+    <p class="summary-line" id="summary-month"></p>
+    <p class="note" data-i18n="summary.rule"></p>
+    <p class="note warn" id="summary-pending"></p>
+    <div class="row"><button id="copy" class="btn ghost small" data-i18n="summary.copy"></button><span id="copy-msg" class="muted"></span></div>
+    <div class="scroll"><table id="summary"></table></div>
+  </div>
+</section>
 
-  <!-- PB-01 import -->
-  <section id="tab-import" class="card tab">
-    <h2 data-i18n="import.title"></h2>
-    <p data-i18n="import.text"></p>
-    <p class="muted"><span data-i18n="import.columns"></span>: <code id="cols"></code></p>
-    <div class="row">
-      <button id="load-sample" class="btn" data-i18n="import.sample"></button>
-      <label class="btn ghost file"><span data-i18n="import.file"></span><input id="file" type="file" accept=".csv,text/csv,text/plain"></label>
-    </div>
-    <details>
-      <summary data-i18n="import.paste"></summary>
-      <textarea id="paste" rows="6"></textarea>
-      <button id="paste-btn" class="btn ghost" data-i18n="import.pasteBtn"></button>
-    </details>
-    <div id="import-result"></div>
-  </section>
+<!-- PB-14: lessons still to confirm, late cancellations -->
+<section id="tab-review" class="card tab">
+  <h2 data-i18n="review.title"></h2>
+  <div id="review-empty" class="empty" data-i18n="summary.empty"></div>
+  <div id="review-body">
+    <p class="muted" data-i18n="review.note"></p>
+    <h3 data-i18n="review.confirmTitle"></h3>
+    <p data-i18n="review.confirmText"></p>
+    <div id="review-confirm"></div>
+    <h3 data-i18n="review.missedTitle"></h3>
+    <p data-i18n="review.missedText"></p>
+    <div id="review-missed"></div>
+    <h3 data-i18n="review.unrecTitle"></h3>
+    <p data-i18n="review.unrecText"></p>
+    <div id="review-unrec"></div>
+  </div>
+</section>
 
-  <!-- PB-02, PB-03, PB-04 overview -->
-  <section id="tab-overview" class="card tab">
-    <h2 data-i18n="overview.title"></h2>
-    <div id="overview-empty" class="empty" data-i18n="overview.empty"></div>
-    <div id="overview-body">
-      <div class="row controls">
-        <label><span data-i18n="overview.month"></span> <select id="month"></select></label>
-        <label><span data-i18n="overview.rateDefault"></span> R$ <input id="default-rate" inputmode="decimal" size="7"></label>
-      </div>
-      <p class="note" data-i18n="overview.rule"></p>
-      <p class="note warn" id="rate-note" data-i18n="overview.ratePlaceholder"></p>
-      <div class="scroll"><table id="totals"></table></div>
-    </div>
-  </section>
+<!-- cross-check with Eudes's own count -->
+<section id="tab-compare" class="card tab">
+  <h2 data-i18n="compare.title"></h2>
+  <p data-i18n="compare.text"></p>
+  <textarea id="cmp-text" rows="6"></textarea>
+  <div class="row"><button id="cmp-run" class="btn" data-i18n="compare.run"></button></div>
+  <div id="cmp-result"></div>
+</section>
 
-  <!-- cross-check against manual totals -->
-  <section id="tab-compare" class="card tab">
-    <h2 data-i18n="compare.title"></h2>
-    <p data-i18n="compare.text"></p>
-    <div class="row">
-      <button id="cmp-sample" class="btn" data-i18n="compare.sample"></button>
-      <label class="btn ghost file"><span data-i18n="compare.file"></span><input id="cmp-file" type="file" accept=".csv,text/csv,text/plain"></label>
-    </div>
-    <div id="cmp-result"></div>
-  </section>
-
-  <!-- SP-01 spike -->
-  <section id="tab-spike" class="card tab">
-    <h2 data-i18n="spike.title"></h2>
-    <p data-i18n="spike.text"></p>
-    <div id="spike-empty" class="empty" data-i18n="spike.needImport"></div>
-    <div id="spike-body">
-      <div class="grid">
-        <label><span data-i18n="spike.student"></span><select id="sp-student"></select></label>
-        <label><span data-i18n="spike.phone"></span><input id="sp-phone" value="(34) 99999-0000"></label>
-        <label><span data-i18n="spike.key"></span><input id="sp-key" value="financeiro@flexion.test"></label>
-      </div>
-      <button id="sp-go" class="btn" data-i18n="spike.generate"></button>
-      <div id="sp-out" class="hidden">
-        <h3 data-i18n="spike.pixCode"></h3>
-        <div class="row"><code id="sp-pix" class="block"></code><button id="sp-copy" class="btn ghost small" data-i18n="spike.copy"></button></div>
-        <h3 data-i18n="spike.message"></h3>
-        <p id="sp-msg" class="bubble"></p>
-        <p id="sp-err" class="msg hidden"></p>
-        <a id="sp-link" class="btn wa" target="_blank" rel="noopener" data-i18n="spike.open"></a>
-      </div>
-    </div>
-  </section>
-</div>
+<section id="tab-rules" class="card tab">
+  <h2 data-i18n="rules.title"></h2>
+  <p data-i18n="rules.text"></p>
+  <ul class="legend">
+    <li><i class="sw" style="background:#6aa84f"></i><span data-i18n="rules.green"></span></li>
+    <li><i class="sw" style="background:#ea4335"></i><span data-i18n="rules.red"></span></li>
+    <li><i class="sw" style="background:#ffff00"></i><span data-i18n="rules.yellow"></span></li>
+    <li><i class="sw" style="background:#b4c6e7"></i><span data-i18n="rules.blue"></span></li>
+    <li><i class="sw" style="background:#ff00ff"></i><span data-i18n="rules.ignored"></span></li>
+    <li><i class="sw strike"></i><span data-i18n="rules.group"></span></li>
+    <li><i class="sw blank"></i><span data-i18n="rules.names"></span></li>
+  </ul>
+  <p class="note warn" data-i18n="rules.open"></p>
+</section>
 
 <footer data-i18n="footer.text"></footer>
 
 <script>/*DATA*/</script>
-<script>/*CORE*/</script>
+<script>/*XLSX*/</script>
+<script>/*GRID*/</script>
 <script>/*I18N*/</script>
 <script>/*APP*/</script>
 </body>

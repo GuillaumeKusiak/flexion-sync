@@ -90,10 +90,30 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px
   .top { padding: 12px; }
   .hide-sm { display: none; }
 }
+
+/* Sprint 2 */
+.top .lang { font-size: 13px; }
+.steps { margin: 4px 0 12px; padding-left: 20px; }
+.steps li { margin: 3px 0; }
+.badge { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 9px; background: #c98a00; color: #fff; font-size: 12px; font-weight: 600; }
+.pill.wait { background: #e8eef9; color: var(--navy); }
+.sw { display: inline-block; width: 14px; height: 14px; border: 1px solid #b8c0cc; border-radius: 3px; vertical-align: -2px; flex: none; }
+.sw.strike { background: linear-gradient(transparent 45%, #333 45%, #333 55%, transparent 55%) #fff; }
+.sw.blank { background: #fff; }
+.legend { list-style: none; padding: 0; margin: 10px 0 14px; }
+.legend li { display: flex; gap: 10px; align-items: flex-start; margin: 8px 0; }
+.legend .sw { margin-top: 3px; }
+ul.plain { list-style: none; padding: 0; margin: 4px 0 12px; font-size: 14px; }
+ul.plain li { padding: 3px 0; }
+.item { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 14px; flex-wrap: wrap; }
+.item-main { flex: 1; min-width: 200px; }
+.item-actions { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.btn.file { position: relative; }
+s { color: var(--muted); }
 </style>
 </head>
 <body>
-<div class="banner" data-i18n="app.demoBanner"></div>
+<div class="banner" data-i18n="app.banner"></div>
 
 <header class="top">
   <div class="brand">
@@ -103,728 +123,956 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px
       <p class="muted" data-i18n="app.tagline"></p>
     </div>
   </div>
-  <div class="top-right">
-    <label class="lang"><span data-i18n="lang.label"></span>
-      <select id="lang"><option value="pt-BR">Português (BR)</option><option value="en">English</option></select>
-    </label>
-    <div id="who" class="who hidden">
-      <span data-i18n="nav.signedAs"></span> <b id="who-email"></b>
-      <button id="logout" class="link" data-i18n="nav.logout"></button>
-    </div>
-  </div>
+  <label class="lang"><span data-i18n="lang.label"></span>
+    <select id="lang"><option value="pt-BR">Português (BR)</option><option value="fr">Français</option><option value="en">English</option></select>
+  </label>
 </header>
 
-<!-- PB-05 access -->
-<main id="login" class="card narrow">
-  <h2 data-i18n="login.title"></h2>
-  <p data-i18n="login.text"></p>
-  <p id="login-msg" class="msg hidden"></p>
-  <button id="google" class="btn google"><span class="g">G</span> <span data-i18n="login.google"></span></button>
-  <div id="picker" class="picker hidden">
-    <p class="muted" data-i18n="login.pick"></p>
-    <ul id="accounts"></ul>
-    <button id="picker-cancel" class="link" data-i18n="login.cancel"></button>
+<nav class="tabs">
+  <button data-tab="import" data-i18n="nav.import"></button>
+  <button data-tab="summary" data-i18n="nav.summary"></button>
+  <button data-tab="review"><span data-i18n="nav.review"></span> <span id="review-badge" class="badge hidden"></span></button>
+  <button data-tab="compare" data-i18n="nav.compare"></button>
+  <button data-tab="rules" data-i18n="nav.rules"></button>
+</nav>
+
+<!-- PB-01: read the grid and its colours -->
+<section id="tab-import" class="card tab">
+  <h2 data-i18n="import.title"></h2>
+  <ol class="steps">
+    <li data-i18n="import.step1"></li>
+    <li data-i18n="import.step2"></li>
+  </ol>
+  <div class="row">
+    <label class="btn file"><span data-i18n="import.file"></span><input id="file" type="file" accept=".xlsx,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"></label>
+    <button id="sample" class="btn ghost" data-i18n="import.sample"></button>
   </div>
-</main>
+  <div id="sheet-row" class="row hidden"><label><span data-i18n="import.sheet"></span> <select id="sheet"></select></label></div>
+  <div id="import-result"></div>
+</section>
 
-<div id="app" class="hidden">
-  <nav class="tabs">
-    <button data-tab="import" data-i18n="nav.import"></button>
-    <button data-tab="overview" data-i18n="nav.overview"></button>
-    <button data-tab="compare" data-i18n="nav.compare"></button>
-    <button data-tab="spike" data-i18n="nav.spike"></button>
-  </nav>
+<!-- PB-02 + PB-06: lessons per student by Eudes's rules -->
+<section id="tab-summary" class="card tab">
+  <h2 data-i18n="summary.title"></h2>
+  <div id="summary-empty" class="empty" data-i18n="summary.empty"></div>
+  <div id="summary-body">
+    <p class="summary-line" id="summary-month"></p>
+    <p class="note" data-i18n="summary.rule"></p>
+    <p class="note warn" id="summary-pending"></p>
+    <div class="row"><button id="copy" class="btn ghost small" data-i18n="summary.copy"></button><span id="copy-msg" class="muted"></span></div>
+    <div class="scroll"><table id="summary"></table></div>
+  </div>
+</section>
 
-  <!-- PB-01 import -->
-  <section id="tab-import" class="card tab">
-    <h2 data-i18n="import.title"></h2>
-    <p data-i18n="import.text"></p>
-    <p class="muted"><span data-i18n="import.columns"></span>: <code id="cols"></code></p>
-    <div class="row">
-      <button id="load-sample" class="btn" data-i18n="import.sample"></button>
-      <label class="btn ghost file"><span data-i18n="import.file"></span><input id="file" type="file" accept=".csv,text/csv,text/plain"></label>
-    </div>
-    <details>
-      <summary data-i18n="import.paste"></summary>
-      <textarea id="paste" rows="6"></textarea>
-      <button id="paste-btn" class="btn ghost" data-i18n="import.pasteBtn"></button>
-    </details>
-    <div id="import-result"></div>
-  </section>
+<!-- PB-14: lessons still to confirm, late cancellations -->
+<section id="tab-review" class="card tab">
+  <h2 data-i18n="review.title"></h2>
+  <div id="review-empty" class="empty" data-i18n="summary.empty"></div>
+  <div id="review-body">
+    <p class="muted" data-i18n="review.note"></p>
+    <h3 data-i18n="review.confirmTitle"></h3>
+    <p data-i18n="review.confirmText"></p>
+    <div id="review-confirm"></div>
+    <h3 data-i18n="review.missedTitle"></h3>
+    <p data-i18n="review.missedText"></p>
+    <div id="review-missed"></div>
+    <h3 data-i18n="review.unrecTitle"></h3>
+    <p data-i18n="review.unrecText"></p>
+    <div id="review-unrec"></div>
+  </div>
+</section>
 
-  <!-- PB-02, PB-03, PB-04 overview -->
-  <section id="tab-overview" class="card tab">
-    <h2 data-i18n="overview.title"></h2>
-    <div id="overview-empty" class="empty" data-i18n="overview.empty"></div>
-    <div id="overview-body">
-      <div class="row controls">
-        <label><span data-i18n="overview.month"></span> <select id="month"></select></label>
-        <label><span data-i18n="overview.rateDefault"></span> R$ <input id="default-rate" inputmode="decimal" size="7"></label>
-      </div>
-      <p class="note" data-i18n="overview.rule"></p>
-      <p class="note warn" id="rate-note" data-i18n="overview.ratePlaceholder"></p>
-      <div class="scroll"><table id="totals"></table></div>
-    </div>
-  </section>
+<!-- cross-check with Eudes's own count -->
+<section id="tab-compare" class="card tab">
+  <h2 data-i18n="compare.title"></h2>
+  <p data-i18n="compare.text"></p>
+  <textarea id="cmp-text" rows="6"></textarea>
+  <div class="row"><button id="cmp-run" class="btn" data-i18n="compare.run"></button></div>
+  <div id="cmp-result"></div>
+</section>
 
-  <!-- cross-check against manual totals -->
-  <section id="tab-compare" class="card tab">
-    <h2 data-i18n="compare.title"></h2>
-    <p data-i18n="compare.text"></p>
-    <div class="row">
-      <button id="cmp-sample" class="btn" data-i18n="compare.sample"></button>
-      <label class="btn ghost file"><span data-i18n="compare.file"></span><input id="cmp-file" type="file" accept=".csv,text/csv,text/plain"></label>
-    </div>
-    <div id="cmp-result"></div>
-  </section>
-
-  <!-- SP-01 spike -->
-  <section id="tab-spike" class="card tab">
-    <h2 data-i18n="spike.title"></h2>
-    <p data-i18n="spike.text"></p>
-    <div id="spike-empty" class="empty" data-i18n="spike.needImport"></div>
-    <div id="spike-body">
-      <div class="grid">
-        <label><span data-i18n="spike.student"></span><select id="sp-student"></select></label>
-        <label><span data-i18n="spike.phone"></span><input id="sp-phone" value="(34) 99999-0000"></label>
-        <label><span data-i18n="spike.key"></span><input id="sp-key" value="financeiro@flexion.test"></label>
-      </div>
-      <button id="sp-go" class="btn" data-i18n="spike.generate"></button>
-      <div id="sp-out" class="hidden">
-        <h3 data-i18n="spike.pixCode"></h3>
-        <div class="row"><code id="sp-pix" class="block"></code><button id="sp-copy" class="btn ghost small" data-i18n="spike.copy"></button></div>
-        <h3 data-i18n="spike.message"></h3>
-        <p id="sp-msg" class="bubble"></p>
-        <p id="sp-err" class="msg hidden"></p>
-        <a id="sp-link" class="btn wa" target="_blank" rel="noopener" data-i18n="spike.open"></a>
-      </div>
-    </div>
-  </section>
-</div>
+<section id="tab-rules" class="card tab">
+  <h2 data-i18n="rules.title"></h2>
+  <p data-i18n="rules.text"></p>
+  <ul class="legend">
+    <li><i class="sw" style="background:#6aa84f"></i><span data-i18n="rules.green"></span></li>
+    <li><i class="sw" style="background:#ea4335"></i><span data-i18n="rules.red"></span></li>
+    <li><i class="sw" style="background:#ffff00"></i><span data-i18n="rules.yellow"></span></li>
+    <li><i class="sw" style="background:#b4c6e7"></i><span data-i18n="rules.blue"></span></li>
+    <li><i class="sw" style="background:#ff00ff"></i><span data-i18n="rules.ignored"></span></li>
+    <li><i class="sw strike"></i><span data-i18n="rules.group"></span></li>
+    <li><i class="sw blank"></i><span data-i18n="rules.names"></span></li>
+  </ul>
+  <p class="note warn" data-i18n="rules.open"></p>
+</section>
 
 <footer data-i18n="footer.text"></footer>
 
-<script>window.FLEXION_DATA = {"mapping":{"date":"Data","start":"Início","end":"Fim","student":"Aluno","teacher":"Professor","note":"Observação"},"accounts":[{"email":"eudes.demo@flexion.test","allowed":true},{"email":"filha1.demo@flexion.test","allowed":true},{"email":"filha2.demo@flexion.test","allowed":true},{"email":"visitante@gmail.test","allowed":false}],"sample":"Data,Início,Fim,Aluno,Professor,Observação\r\n01/10/2026,08:00,09:00,Aluno 04,Prof. B,\r\n01/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n01/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n01/10/2026,18h00,18:45,Aluno 13,Prof. C,\r\n02/10/2026,14:00,15:00,Aluno 06,Prof. B,\r\n02/10/2026,16:30,17:30,  aluno 03 ,Prof. C,\r\n02/10/2026,16:30,17:15,Aluno 12,Prof. C,\r\n02/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n02/10/2026,18:00,19:00,Aluno 07,Prof. B,reposição\r\n02/10/2026,18:00,19:30,Aluno 08,Prof. C,\r\n05/10/2026,08:00,09:00,Aluno 02,Prof. A,\r\n05/10/2026,08:00,09:00,Aluno 04,Prof. B,\r\n05/10/2026,18:00,19:00,Aluno 07,Prof. B,cancelada pelo aluno\r\n05/10/2026,18:00,18:45,Aluno 13,Prof. C,\r\n05/10/2026,19:30,20:30,Aluno 10,Prof. B,\r\n14/10/2026,18:00,19:00,,Prof. A,aluno não informado\r\n06/10/2026,08:00,09:00,Aluno 02,Prof. A,\r\n06/10/2026,08:00,08:45,Aluno 11,Prof. B,\r\n06/10/2026,16:30,17:30,Aluno 01,Prof. A,\r\n06/10/2026,16:30,17:15,Aluno 12,Prof. C,\r\n06/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n06/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n06/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n06/10/2026,18:00,18:45,Aluno 13,Prof. C,\r\n07/10/2026,08:00,09:00,Aluno 02,Prof. A,\r\n07/10/2026,11:00,12:00,Aluno 14,Prof. A,\r\n07/10/2026,16:30,17:30,Aluno 01,Prof. A,\r\n07/10/2026,16:30,17:30,Aluno 03,Prof. C,\r\n07/10/2026,16:30,17:15,Aluno 12,Prof. C,\r\n07/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n07/10/2026,19:30,20:30,Aluno 10,Prof. B,\r\n08/10/2026,08:00,09:00,Aluno 04,Prof. B,\r\n08/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n31/09/2026,09:30,10:30,Aluno 02,Prof. C,\r\n08/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n08/10/2026,18:00,18:45,Aluno 13,Prof. C,\r\n09/10/2026,14:00,15:00,Aluno 06,Prof. B,\r\n09/10/2026,16:30,17:30,Aluno 03,Prof. C,\r\n09/10/2026,16:30,17:15,Aluno 12,Prof. C,\r\n09/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n09/10/2026,18:00,19:00,Aluno 07,Prof. B,\r\n09/10/2026,18:00,19:30,Aluno 08,Prof. C,\r\n12/10/2026,08:00,09:00,Aluno 02,Prof. A,\r\n12/10/2026,08:00,09:00,Aluno 04,Prof. B,\r\n12/10/2026,18:00,19:00,Aluno 07,Prof. B,\r\n12/10/2026,18:00,18:45,Aluno 13,Prof. C,\r\n12/10/2026,19:30,20:30,Aluno 10,Prof. B,\r\n13/10/2026,08:00,09:00,Aluno 02,Prof. A,\r\n13/10/2026,08:00,08:45,Aluno 11,Prof. B,\r\n13/10/2026,16:30,17:30,Aluno 01,Prof. A,\r\n20/10/2026,19:00,18:00,Aluno 05,Prof. A,\r\n13/10/2026,16:30,17:15,Aluno 12,Prof. C,\r\n13/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n13/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n13/10/2026,18:00,18:45,Aluno 13,Prof. C,\r\n14/10/2026,08:00,09:00,Aluno 02,Prof. A,\r\n14/10/2026,11:00,12:00,Aluno 14,Prof. A,\r\n14/10/2026,16:30,17:30,Aluno 01,Prof. A,\r\n14/10/2026,16:30,17:30,Aluno 03,Prof. C,\r\n14/10/2026,16:30,17:15,Aluno 12,Prof. C,\r\n14/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n14/10/2026,19:30,20:30,Aluno 10,Prof. B,\r\n15/10/2026,08:00,09:00,Aluno 04,Prof. B,\r\n15/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n15/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n15/10/2026,18:00,18:45,Aluno 13,Prof. C,\r\n16/10/2026,14:00,15:00,Aluno 06,Prof. B,\r\n22/10/2026,manhã,11:00,Aluno 09,Prof. B,\r\n16/10/2026,16:30,17:30,Aluno 03,Prof. C,\r\n16/10/2026,16:30,17:15,Aluno 12,Prof. C,\r\n16/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n16/10/2026,18:00,19:00,Aluno 07,Prof. B,\r\n16/10/2026,18:00,19:30,Aluno 08,Prof. C,\r\n19/10/2026,08:00,09:00,Aluno 02,Prof. A,\r\n19/10/2026,08:00,09:00,Aluno 04,Prof. B,\r\n19/10/2026,18:00,19:00,Aluno 07,Prof. B,\r\n19/10/2026,18:00,18:45,Aluno 13,Prof. C,\r\n19/10/2026,19:30,20:30,Aluno 10,Prof. B,\r\n20/10/2026,08:00,09:00,Aluno 02,Prof. A,\r\n20/10/2026,08:00,08:45,Aluno 11,Prof. B,\r\n20/10/2026,16:30,17:30,Aluno 01,Prof. A,\r\n20/10/2026,16:30,17:15,Aluno 12,Prof. C,\r\n20/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n20/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n20/10/2026,18:00,18:45,Aluno 13,Prof. C,\r\n21/10/2026,08:00,09:00,Aluno 02,Prof. A,\r\n21/10/2026,11:00,12:00,Aluno 14,Prof. A,\r\n21/10/2026,16:30,17:30,Aluno 01,Prof. A,\r\n21/10/2026,16:30,17:30,Aluno 03,Prof. C,\r\n21/10/2026,16:30,17:15,Aluno 12,Prof. C,\r\n21/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n21/10/2026,19:30,20:30,Aluno 10,Prof. B,\r\n22/10/2026,08:00,09:00,Aluno 04,Prof. B,\r\n22/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n22/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n22/10/2026,18:00,18:45,Aluno 13,Prof. C,\r\n23/10/2026,14:00,15:00,Aluno 06,Prof. B,\r\n23/10/2026,16:30,17:30,Aluno 03,Prof. C,\r\n23/10/2026,16:30,17:15,Aluno 12,Prof. C,\r\n23/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n23/10/2026,18:00,19:00,Aluno 07,Prof. B,\r\n23/10/2026,18:00,19:30,Aluno 08,Prof. C,\r\n26/10/2026,08:00,09:00,Aluno 02,Prof. A,\r\n26/10/2026,08:00,09:00,Aluno 04,Prof. B,\r\n26/10/2026,18:00,19:00,Aluno 07,Prof. B,\r\n26/10/2026,18:00,18:45,Aluno 13,Prof. C,\r\n26/10/2026,19:30,20:30,Aluno 10,Prof. B,\r\n27/10/2026,08:00,09:00,Aluno 02,Prof. A,\r\n27/10/2026,08:00,08:45,Aluno 11,Prof. B,\r\n27/10/2026,16:30,17:30,Aluno 01,Prof. A,\r\n27/10/2026,16:30,17:15,Aluno 12,Prof. C,\r\n27/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n27/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n27/10/2026,18:00,18:45,Aluno 13,Prof. C,\r\n28/10/2026,08:00,09:00,Aluno 02,Prof. A,\r\n28/10/2026,11:00,12:00,Aluno 14,Prof. A,\r\n28/10/2026,16:30,17:30,Aluno 01,Prof. A,\r\n28/10/2026,16:30,17:30,Aluno 03,Prof. C,\r\n28/10/2026,16:30,17:15,Aluno 12,Prof. C,\r\n28/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n28/10/2026,19:30,20:30,Aluno 10,Prof. B,\r\n29/10/2026,08:00,09:00,Aluno 04,Prof. B,\r\n29/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n29/10/2026,18:00,19:00,Aluno 09,Prof. B,\r\n29/10/2026,18:00,18:45,Aluno 13,Prof. C,\r\n30/10/2026,14:00,15:00,Aluno 06,Prof. B,\r\n30/10/2026,16:30,17:30,Aluno 03,Prof. C,\r\n30/10/2026,16:30,17:15,Aluno 12,Prof. C,\r\n30/10/2026,18:00,18:45,Aluno 05,Prof. B,\r\n30/10/2026,18:00,19:00,Aluno 07,Prof. B,\r\n30/10/2026,18:00,19:30,Aluno 08,Prof. C,\r\n02/11/2026,08:00,09:00,Aluno 02,Prof. A,\r\n02/11/2026,08:00,09:00,Aluno 04,Prof. B,\r\n02/11/2026,18:00,19:00,Aluno 07,Prof. B,\r\n02/11/2026,18:00,18:45,Aluno 13,Prof. C,\r\n02/11/2026,19:30,20:30,Aluno 10,Prof. B,\r\n03/11/2026,08:00,09:00,Aluno 02,Prof. A,\r\n03/11/2026,08:00,08:45,Aluno 11,Prof. B,\r\n03/11/2026,16:30,17:30,Aluno 01,Prof. A,\r\n03/11/2026,16:30,17:15,Aluno 12,Prof. C,\r\n03/11/2026,18:00,18:45,Aluno 05,Prof. B,\r\n03/11/2026,18:00,19:00,Aluno 09,Prof. B,\r\n03/11/2026,18:00,18:45,Aluno 13,Prof. C,\r\n04/11/2026,08:00,09:00,Aluno 02,Prof. A,\r\n04/11/2026,11:00,12:00,Aluno 14,Prof. A,\r\n04/11/2026,16:30,17:30,Aluno 01,Prof. A,\r\n04/11/2026,16:30,17:30,Aluno 03,Prof. C,\r\n04/11/2026,16:30,17:15,Aluno 12,Prof. C,\r\n04/11/2026,18:00,19:00,Aluno 09,Prof. B,\r\n04/11/2026,19:30,20:30,Aluno 10,Prof. B,\r\n05/11/2026,08:00,09:00,Aluno 04,Prof. B,\r\n05/11/2026,18:00,18:45,Aluno 05,Prof. B,\r\n05/11/2026,18:00,19:00,Aluno 09,Prof. B,\r\n05/11/2026,18:00,18:45,Aluno 13,Prof. C,\r\n06/11/2026,14:00,15:00,Aluno 06,Prof. B,\r\n06/11/2026,16:30,17:30,Aluno 03,Prof. C,\r\n06/11/2026,16:30,17:15,Aluno 12,Prof. C,\r\n06/11/2026,18:00,18:45,Aluno 05,Prof. B,\r\n06/11/2026,18:00,19:00,Aluno 07,Prof. B,\r\n06/11/2026,18:00,19:30,Aluno 08,Prof. C,\r\n2026-11-01T00:30:00Z,,22:30,Aluno 07,Prof. B,hora em UTC\r\n","reference":"Aluno;Horas\r\nAluno 01;8,00\r\nAluno 02;12,00\r\nAluno 03;9,00\r\nAluno 04;9,00\r\nAluno 05;10,50\r\nAluno 06;5,00\r\nAluno 07;10,00\r\nAluno 08;7,50\r\nAluno 09;13,00\r\nAluno 10;8,00\r\nAluno 11;3,00\r\nAluno 12;9,75\r\nAluno 13;9,75\r\nAluno 14;4,00\r\n"};</script>
+<script>window.FLEXION_DATA = {"sampleXlsx":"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"};</script>
 <script>/*
- * Flexion Sync - core logic (Sprint 1)
- * Runs in the browser (window.FlexionCore) and in Node (require) so the
- * same code is used by the demo and by the unit tests.
+ * Flexion Sync - minimal .xlsx reader (Sprint 2)
+ * Reads what the schedule needs from a Google Sheets export: cell text,
+ * struck-through parts of the text, fill colour and numbers.
+ * No library: the file is unzipped and read in the browser, so the schedule
+ * never leaves the user's computer. Also runs in Node for the tests.
  */
 (function (root) {
   'use strict';
 
-  var TIME_ZONE = 'America/Sao_Paulo';
-  var MAX_LESSON_MINUTES = 6 * 60;
+  // ---------- zip ----------
 
-  // Column names expected in the Google Sheet. Kept in config/sheet-mapping.json
-  // as well; the copy here is the fallback when no mapping is given.
-  var DEFAULT_MAPPING = {
-    date: 'Data',
-    start: 'Início',
-    end: 'Fim',
-    student: 'Aluno',
-    teacher: 'Professor',
-    note: 'Observação'
-  };
+  function u16(b, o) { return b[o] | (b[o + 1] << 8); }
+  function u32(b, o) { return (b[o] | (b[o + 1] << 8) | (b[o + 2] << 16) | (b[o + 3] << 24)) >>> 0; }
 
-  function stripAccents(s) {
-    return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
-  }
-
-  function headerKey(s) {
-    return stripAccents(s).trim().toLowerCase().replace(/\s+/g, ' ');
-  }
-
-  // ---------- CSV ----------
-
-  function detectDelimiter(firstLine) {
-    var commas = (firstLine.match(/,/g) || []).length;
-    var semis = (firstLine.match(/;/g) || []).length;
-    var tabs = (firstLine.match(/\t/g) || []).length;
-    if (tabs > commas && tabs > semis) return '\t';
-    return semis > commas ? ';' : ',';
-  }
-
-  function parseCSV(text) {
-    text = String(text || '').replace(/^﻿/, '');
-    if (!text.trim()) return [];
-    var delim = detectDelimiter(text.split(/\r?\n/)[0]);
-    var rows = [];
-    var row = [];
-    var field = '';
-    var inQuotes = false;
-    for (var i = 0; i < text.length; i++) {
-      var c = text[i];
-      if (inQuotes) {
-        if (c === '"') {
-          if (text[i + 1] === '"') { field += '"'; i++; }
-          else inQuotes = false;
-        } else field += c;
-      } else if (c === '"') {
-        inQuotes = true;
-      } else if (c === delim) {
-        row.push(field); field = '';
-      } else if (c === '\n' || c === '\r') {
-        if (c === '\r' && text[i + 1] === '\n') i++;
-        row.push(field); rows.push(row); row = []; field = '';
-      } else field += c;
+  // Returns { name: Uint8Array (compressed or stored), ... } with method info.
+  function listZip(bytes) {
+    var eocd = -1;
+    for (var i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i--) {
+      if (u32(bytes, i) === 0x06054b50) { eocd = i; break; }
     }
-    if (field !== '' || row.length) { row.push(field); rows.push(row); }
-    return rows;
+    if (eocd < 0) throw new Error('not_zip');
+    var count = u16(bytes, eocd + 10);
+    var off = u32(bytes, eocd + 16);
+    var entries = {};
+    var dec = new TextDecoder('utf-8');
+    for (var n = 0; n < count; n++) {
+      if (u32(bytes, off) !== 0x02014b50) throw new Error('bad_zip');
+      var method = u16(bytes, off + 10);
+      var csize = u32(bytes, off + 20);
+      var nameLen = u16(bytes, off + 28);
+      var extraLen = u16(bytes, off + 30);
+      var commentLen = u16(bytes, off + 32);
+      var local = u32(bytes, off + 42);
+      var name = dec.decode(bytes.subarray(off + 46, off + 46 + nameLen));
+      var lNameLen = u16(bytes, local + 26);
+      var lExtraLen = u16(bytes, local + 28);
+      var start = local + 30 + lNameLen + lExtraLen;
+      entries[name] = { method: method, data: bytes.subarray(start, start + csize) };
+      off += 46 + nameLen + extraLen + commentLen;
+    }
+    return entries;
   }
 
-  // ---------- dates and times ----------
-
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
-
-  function isRealDate(y, m, d) {
-    if (m < 1 || m > 12 || d < 1) return false;
-    var days = new Date(Date.UTC(y, m, 0)).getUTCDate();
-    return d <= days;
+  function browserInflateRaw(data) {
+    var ds = new DecompressionStream('deflate-raw');
+    var stream = new Blob([data]).stream().pipeThrough(ds);
+    return new Response(stream).arrayBuffer().then(function (b) { return new Uint8Array(b); });
   }
 
-  // Converts an instant to the local date and time in São Paulo.
-  function toSaoPaulo(date) {
-    var parts = new Intl.DateTimeFormat('en-CA', {
-      timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
-      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
-    }).formatToParts(date);
-    var o = {};
-    parts.forEach(function (p) { o[p.type] = p.value; });
-    return { date: o.year + '-' + o.month + '-' + o.day, time: o.hour + ':' + o.minute };
+  // inflateRaw(Uint8Array) -> Promise<Uint8Array> | Uint8Array
+  function unzipText(bytes, wanted, inflateRaw) {
+    inflateRaw = inflateRaw || browserInflateRaw;
+    var entries = listZip(bytes);
+    var dec = new TextDecoder('utf-8');
+    var out = {};
+    return Promise.all(wanted.filter(function (n) { return entries[n]; }).map(function (n) {
+      var e = entries[n];
+      var p = e.method === 0 ? Promise.resolve(e.data) : Promise.resolve(inflateRaw(e.data));
+      return p.then(function (raw) { out[n] = dec.decode(raw); });
+    })).then(function () { return { files: out, names: Object.keys(entries) }; });
   }
 
-  // Accepts 31/10/2026, 31-10-2026, 2026-10-31 or an ISO instant
-  // (2026-11-01T01:00:00Z), which is converted to São Paulo local time.
-  function parseDate(value) {
-    var s = String(value || '').trim();
-    var m;
-    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
-      var d = new Date(s);
-      if (isNaN(d.getTime())) return null;
-      return toSaoPaulo(d);
+  // ---------- xml helpers (Google exports are regular, so a light parser is enough) ----------
+
+  function decodeXml(s) {
+    return String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+      .replace(/&apos;/g, "'").replace(/&#(\d+);/g, function (_, d) { return String.fromCodePoint(+d); })
+      .replace(/&#x([0-9a-f]+);/gi, function (_, h) { return String.fromCodePoint(parseInt(h, 16)); })
+      .replace(/&amp;/g, '&');
+  }
+  function attr(tag, name) {
+    var m = tag.match(new RegExp('\\s' + name + '="([^"]*)"'));
+    return m ? m[1] : null;
+  }
+
+  // <si> or <is> content -> [{text, strike}]
+  function parseRuns(xml) {
+    var runs = [];
+    if (/<r>|<r\s/.test(xml)) {
+      var re = /<r>([\s\S]*?)<\/r>/g, m;
+      while ((m = re.exec(xml))) {
+        var rpr = (m[1].match(/<rPr>([\s\S]*?)<\/rPr>/) || [])[1] || '';
+        var strike = /<strike\s*\/>|<strike\s+val="(1|true)"/.test(rpr);
+        var t = (m[1].match(/<t[^>]*>([\s\S]*?)<\/t>|<t[^>]*\/>/) || [])[1] || '';
+        runs.push({ text: decodeXml(t), strike: strike });
+      }
+    } else {
+      var tm = xml.match(/<t[^>]*>([\s\S]*?)<\/t>/);
+      runs.push({ text: tm ? decodeXml(tm[1]) : '', strike: false });
     }
-    if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/))) {
-      var dd = +m[1], mm = +m[2], yy = +m[3];
-      return isRealDate(yy, mm, dd) ? { date: yy + '-' + pad(mm) + '-' + pad(dd) } : null;
-    }
-    if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/))) {
-      return isRealDate(+m[1], +m[2], +m[3]) ? { date: s } : null;
-    }
+    return runs;
+  }
+
+  function parseSharedStrings(xml) {
+    var list = [];
+    if (!xml) return list;
+    var re = /<si>([\s\S]*?)<\/si>|<si\/>/g, m;
+    while ((m = re.exec(xml))) list.push(parseRuns(m[1] || ''));
+    return list;
+  }
+
+  // theme index -> RRGGBB. Excel order: lt1, dk1, lt2, dk2, accent1..6
+  function parseTheme(xml) {
+    var names = ['lt1', 'dk1', 'lt2', 'dk2', 'accent1', 'accent2', 'accent3', 'accent4', 'accent5', 'accent6', 'hlink', 'folHlink'];
+    return names.map(function (n) {
+      if (!xml) return null;
+      var m = xml.match(new RegExp('<a:' + n + '>[\\s\\S]*?(?:srgbClr val|lastClr)="([0-9A-Fa-f]{6})"'));
+      return m ? m[1].toUpperCase() : null;
+    });
+  }
+
+  function tint(hex, t) {
+    if (!t) return hex;
+    var c = [0, 2, 4].map(function (i) { return parseInt(hex.substr(i, 2), 16); });
+    c = c.map(function (v) { return Math.round(t < 0 ? v * (1 + t) : v + (255 - v) * t); });
+    return c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('').toUpperCase();
+  }
+
+  function colorOf(tag, theme) {
+    if (!tag) return null;
+    var rgb = attr(tag, 'rgb');
+    if (rgb) return rgb.slice(-6).toUpperCase();
+    var th = attr(tag, 'theme');
+    if (th != null && theme[+th]) return tint(theme[+th], parseFloat(attr(tag, 'tint') || '0'));
     return null;
   }
 
-  // Accepts 18:30, 18h30, 18h, 18.30 -> minutes since midnight
-  function parseTime(value) {
-    var s = String(value || '').trim().toLowerCase();
-    var m = s.match(/^(\d{1,2})(?:[:h.](\d{2}))?h?$/);
-    if (!m) return null;
-    var h = +m[1], min = m[2] ? +m[2] : 0;
-    if (h > 23 || min > 59) return null;
-    if (!m[2] && !/h$/.test(s)) return null; // a bare "18" is ambiguous
-    return h * 60 + min;
+  // style index -> { fill: RRGGBB|null, strike: bool }
+  function parseStyles(xml, theme) {
+    var fills = [];
+    var fillsXml = (xml.match(/<fills[^>]*>([\s\S]*?)<\/fills>/) || [])[1] || '';
+    var re = /<fill>([\s\S]*?)<\/fill>|<fill\/>/g, m;
+    while ((m = re.exec(fillsXml))) {
+      var pf = m[1] || '';
+      var solid = /patternType="solid"/.test(pf);
+      var fg = (pf.match(/<fgColor[^>]*\/?>/) || [])[0];
+      fills.push(solid ? colorOf(fg, theme) : null);
+    }
+    var fonts = [];
+    var fontsXml = (xml.match(/<fonts[^>]*>([\s\S]*?)<\/fonts>/) || [])[1] || '';
+    var fre = /<font>([\s\S]*?)<\/font>|<font\/>/g;
+    while ((m = fre.exec(fontsXml))) fonts.push(/<strike\s*\/>|<strike\s+val="(1|true)"/.test(m[1] || ''));
+    var xfs = [];
+    var xfXml = (xml.match(/<cellXfs[^>]*>([\s\S]*?)<\/cellXfs>/) || [])[1] || '';
+    var xre = /<xf\s[^>]*>/g;
+    while ((m = xre.exec(xfXml))) {
+      xfs.push({ fill: fills[+(attr(m[0], 'fillId') || 0)] || null, strike: !!fonts[+(attr(m[0], 'fontId') || 0)] });
+    }
+    return xfs;
   }
 
-  function minutesToClock(min) { return pad(Math.floor(min / 60)) + ':' + pad(min % 60); }
+  function colIndex(letters) {
+    var n = 0;
+    for (var i = 0; i < letters.length; i++) n = n * 26 + (letters.charCodeAt(i) - 64);
+    return n;
+  }
 
-  // ---------- names ----------
+  // sheet xml -> { 'r,c': {row, col, text, runs, fill, num} }
+  function parseSheet(xml, shared, styles) {
+    var cells = {};
+    var data = (xml.match(/<sheetData>([\s\S]*?)<\/sheetData>/) || [])[1] || '';
+    var re = /<c\s([^>]*?)(?:\/>|>([\s\S]*?)<\/c>)/g, m;
+    var maxRow = 0, maxCol = 0;
+    while ((m = re.exec(data))) {
+      var head = ' ' + m[1];
+      var body = m[2] || '';
+      var ref = attr(head, 'r');
+      var rm = ref.match(/^([A-Z]+)(\d+)$/);
+      var col = colIndex(rm[1]), row = +rm[2];
+      var st = styles[+(attr(head, 's') || 0)] || { fill: null, strike: false };
+      var type = attr(head, 't');
+      var v = (body.match(/<v>([\s\S]*?)<\/v>/) || [])[1];
+      var runs = null, num = null;
+      if (type === 's' && v != null) runs = shared[+v] || [{ text: '', strike: false }];
+      else if (type === 'inlineStr') runs = parseRuns((body.match(/<is>([\s\S]*?)<\/is>/) || [])[1] || '');
+      else if (type === 'str') runs = [{ text: decodeXml(v || ''), strike: false }];
+      else if (v != null && v !== '') num = Number(v);
+      if (runs && st.strike) runs = runs.map(function (r) { return { text: r.text, strike: true }; });
+      var text = runs ? runs.map(function (r) { return r.text; }).join('') : (num != null ? String(num) : '');
+      cells[row + ',' + col] = { row: row, col: col, ref: ref, text: text, runs: runs, fill: st.fill, num: num };
+      if (row > maxRow) maxRow = row;
+      if (col > maxCol) maxCol = col;
+    }
+    return { cells: cells, maxRow: maxRow, maxCol: maxCol };
+  }
 
-  function cleanName(s) { return String(s || '').trim().replace(/\s+/g, ' '); }
-  function nameKey(s) { return headerKey(cleanName(s)); }
+  function parseWorkbookXml(workbookXml, relsXml) {
+    var rels = {};
+    var re = /<Relationship\s[^>]*>/g, m;
+    while ((m = re.exec(relsXml || ''))) rels[attr(m[0], 'Id')] = attr(m[0], 'Target');
+    var sheets = [];
+    var sre = /<sheet\s[^>]*>/g;
+    while ((m = sre.exec(workbookXml || ''))) {
+      var target = rels[attr(m[0], 'r:id')] || '';
+      target = target.replace(/^\/?xl\//, '');
+      sheets.push({ name: decodeXml(attr(m[0], 'name')), hidden: attr(m[0], 'state') === 'hidden', path: 'xl/' + target });
+    }
+    return sheets;
+  }
 
-  // ---------- import (PB-01) ----------
-
-  function importSchedule(text, mapping) {
-    mapping = mapping || DEFAULT_MAPPING;
-    var rows = parseCSV(text);
-    var result = { lessons: [], rejected: [], totalRows: 0, missingColumns: [] };
-    if (!rows.length) return result;
-
-    var header = rows[0].map(headerKey);
-    var idx = {};
-    Object.keys(mapping).forEach(function (k) { idx[k] = header.indexOf(headerKey(mapping[k])); });
-    ['date', 'start', 'end', 'student'].forEach(function (k) {
-      if (idx[k] < 0) result.missingColumns.push(mapping[k]);
+  // bytes -> Promise<{ sheets: [{name, hidden, grid}] }>
+  function readWorkbook(bytes, inflateRaw) {
+    var base = ['xl/workbook.xml', 'xl/_rels/workbook.xml.rels', 'xl/sharedStrings.xml', 'xl/styles.xml', 'xl/theme/theme1.xml'];
+    return Promise.resolve().then(function () { return unzipText(bytes, base, inflateRaw); }).then(function (z) {
+      if (!z.files['xl/workbook.xml']) throw new Error('not_xlsx');
+      var sheets = parseWorkbookXml(z.files['xl/workbook.xml'], z.files['xl/_rels/workbook.xml.rels']);
+      return unzipText(bytes, sheets.map(function (s) { return s.path; }), inflateRaw).then(function (z2) {
+        var theme = parseTheme(z.files['xl/theme/theme1.xml']);
+        var styles = parseStyles(z.files['xl/styles.xml'] || '', theme);
+        var shared = parseSharedStrings(z.files['xl/sharedStrings.xml']);
+        return {
+          sheets: sheets.map(function (s) {
+            return { name: s.name, hidden: s.hidden, grid: parseSheet(z2.files[s.path] || '', shared, styles) };
+          })
+        };
+      });
     });
-    if (result.missingColumns.length) return result;
+  }
 
-    var seen = {};
-    for (var r = 1; r < rows.length; r++) {
-      var cells = rows[r];
-      if (cells.every(function (c) { return !String(c).trim(); })) continue; // blank line
-      result.totalRows++;
-      var get = function (k) { return idx[k] >= 0 ? (cells[idx[k]] || '') : ''; };
-      var reasons = [];
-      var student = cleanName(get('student'));
-      var d = parseDate(get('date'));
-      var startRaw = get('start');
-      var start = parseTime(startRaw);
-      if (start === null && d && d.time && !String(startRaw).trim()) start = parseTime(d.time);
-      var end = parseTime(get('end'));
+  var api = { listZip: listZip, readWorkbook: readWorkbook, parseRuns: parseRuns, parseTheme: parseTheme, parseStyles: parseStyles, tint: tint, colIndex: colIndex };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.FlexionXlsx = api;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>/*
+ * Flexion Sync - reading Eudes's monthly schedule grid (Sprint 2)
+ * One column per day (date in row 1), time slots written as "8h - 8h50",
+ * lesson cells coloured by status. Rules given by Eudes on 23 Nov 2026:
+ *   green = held, red = not held, light blue = not yet confirmed,
+ *   yellow = extra lesson added later, fuchsia = personal, orange = lunch/Saturday,
+ *   white = free, "Aula" = Eudes's own university classes (not a lesson),
+ *   a struck-through name in a group = absent student.
+ *   A late cancellation by the student counts as a lesson taken; it is marked
+ *   by staff in the app (open question: how it is marked in the sheet).
+ */
+(function (root) {
+  'use strict';
 
-      if (!student) reasons.push('missing_student');
-      if (!d) reasons.push('invalid_date');
-      if (start === null) reasons.push('invalid_start');
-      if (end === null) reasons.push('invalid_end');
-      if (start !== null && end !== null) {
-        if (end <= start) reasons.push('end_before_start');
-        else if (end - start > MAX_LESSON_MINUTES) reasons.push('too_long');
+  var TIME_LABEL = /^\s*(\d{1,2})h(\d{2})?\s*[-–]\s*(\d{1,2})h(\d{2})?\s*$/i;
+  var CONNECTORS = { e: 1, de: 1, da: 1, do: 1, dos: 1, das: 1, di: 1, du: 1, del: 1, van: 1, von: 1, y: 1, et: 1 };
+  var NOT_LESSONS = [/^aula$/i, /^almo[cç]o\b/i, /^reuni[aã]o\b/i, /^livre$/i, /^pausa\b/i];
+
+  function fold(s) { return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/\s+/g, ' ').trim(); }
+
+  // ---------- colours ----------
+
+  function hsl(hex) {
+    var r = parseInt(hex.substr(0, 2), 16) / 255, g = parseInt(hex.substr(2, 2), 16) / 255, b = parseInt(hex.substr(4, 2), 16) / 255;
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), l = (max + min) / 2, h = 0, s = 0;
+    if (max !== min) {
+      var d = max - min;
+      s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+      if (max === r) h = ((g - b) / d + (g < b ? 6 : 0));
+      else if (max === g) h = (b - r) / d + 2;
+      else h = (r - g) / d + 4;
+      h *= 60;
+    }
+    return { h: h, s: s, l: l };
+  }
+
+  // Colour families, tolerant to the slightly different shades Google Sheets offers.
+  function colorClass(hex) {
+    if (!hex) return 'none';
+    var c = hsl(hex);
+    if (c.l > 0.95 || c.s < 0.18) return 'none';
+    if (c.h < 15 || c.h >= 345) return 'red';
+    if (c.h < 42) return 'orange';
+    if (c.h < 70) return 'yellow';
+    if (c.h < 170) return 'green';
+    if (c.h < 265) return 'blue';
+    return 'fuchsia';
+  }
+
+  var STATUS_BY_CLASS = { green: 'done', red: 'missed', blue: 'confirm', yellow: 'confirm', none: 'confirm' };
+
+  // ---------- dates ----------
+
+  function serialToISO(n) {
+    var d = new Date(Date.UTC(1899, 11, 30) + Math.round(n) * 86400000);
+    return d.toISOString().slice(0, 10);
+  }
+
+  // ---------- names and notes ----------
+
+  // runs -> lines, each line = [{text, strike}]
+  function toLines(runs) {
+    var lines = [[]];
+    (runs || []).forEach(function (r) {
+      String(r.text).split(/\r?\n/).forEach(function (part, i) {
+        if (i > 0) lines.push([]);
+        if (part) lines[lines.length - 1].push({ text: part, strike: r.strike });
+      });
+    });
+    return lines.map(function (segs) {
+      return { segs: segs, text: segs.map(function (s) { return s.text; }).join('').replace(/\s+/g, ' ').trim() };
+    }).filter(function (l) { return l.text; });
+  }
+
+  function isNameWord(w) {
+    if (CONNECTORS[w.toLowerCase()]) return true;
+    return /^[A-ZÀ-ÖØ-Þ][\p{L}'’.\-]*,?$/u.test(w);
+  }
+
+  // Leading words of a line that look like a name ("Daniela Capucci Cunha p70" -> "Daniela Capucci Cunha")
+  function namePart(text) {
+    if (/^[("“'«]/.test(text)) return '';
+    var words = text.split(' ');
+    var out = [];
+    for (var i = 0; i < words.length; i++) {
+      if (/\d/.test(words[i]) || !isNameWord(words[i])) break;
+      out.push(words[i]);
+    }
+    while (out.length && CONNECTORS[out[out.length - 1].replace(',', '').toLowerCase()]) out.pop();
+    if (!out.length || !/^[A-ZÀ-ÖØ-Þ]/.test(out[0])) return '';
+    return out.join(' ').replace(/,$/, '');
+  }
+
+  // Splits a group line "Carolina, Gabrielle, Heloá e Lana" into members, keeping strike-through.
+  function membersOf(line) {
+    // character-level strike map
+    var chars = [];
+    line.segs.forEach(function (s) { for (var i = 0; i < s.text.length; i++) chars.push({ ch: s.text[i], strike: s.strike }); });
+    var members = [], cur = [];
+    function flush() {
+      var txt = cur.map(function (c) { return c.ch; }).join('').trim();
+      if (txt) {
+        var letters = cur.filter(function (c) { return /\S/.test(c.ch); });
+        var struck = letters.filter(function (c) { return c.strike; }).length;
+        members.push({ name: txt, absent: letters.length > 0 && struck / letters.length > 0.5 });
       }
-      var rowNumber = r + 1; // row number as seen in Google Sheets
-      if (!reasons.length) {
-        var key = [d.date, start, end, nameKey(student)].join('|');
-        if (seen[key]) reasons.push('duplicate');
-        else seen[key] = rowNumber;
+      cur = [];
+    }
+    var text = chars.map(function (c) { return c.ch; }).join('');
+    var re = /,\s*|\s+e\s+|\s+et\s+|\s*&\s*/g, m, last = 0;
+    var cuts = [];
+    while ((m = re.exec(text))) cuts.push([m.index, m.index + m[0].length]);
+    cuts.push([text.length, text.length]);
+    cuts.forEach(function (c) { cur = chars.slice(last, c[0]); flush(); last = c[1]; });
+    return members;
+  }
+
+  // cell runs -> { entity, members, notes } or null when no name is found
+  function parseLessonText(runs) {
+    var lines = toLines(runs);
+    if (!lines.length) return null;
+    var nameLines = [];
+    var i = 0;
+    for (; i < lines.length; i++) {
+      var np = namePart(lines[i].text);
+      if (!np) break;
+      if (i === 0 && /^aula\b/i.test(np)) return null; // "Aula de ..." is a note, not a student
+      if (np !== lines[i].text) {
+        // name followed by a note on the same line: only allowed on the first line
+        // ("Daniela Capucci Cunha p70"); later lines like "Intrigue au Cirque" are notes
+        if (i === 0) { nameLines.push({ text: np, segs: lines[i].segs, partial: true }); i++; }
+        break;
       }
-      if (reasons.length) {
-        result.rejected.push({ row: rowNumber, cells: cells, reasons: reasons,
-          duplicateOf: reasons.indexOf('duplicate') >= 0 ? seen[[d.date, start, end, nameKey(student)].join('|')] : null });
+      // a single word right after a name is the end of that name ("Daniela Capucci" / "Cunha")
+      if (nameLines.length && np.split(' ').length === 1 && !/^turma|^grupo/i.test(nameLines[0].text)) {
+        var prev = nameLines[nameLines.length - 1];
+        nameLines[nameLines.length - 1] = { text: prev.text + ' ' + np, segs: prev.segs.concat([{ text: ' ', strike: false }], lines[i].segs) };
         continue;
       }
-      result.lessons.push({
-        row: rowNumber,
-        date: d.date,
-        month: d.date.slice(0, 7),
-        start: minutesToClock(start),
-        end: minutesToClock(end),
-        minutes: end - start,
-        student: student,
-        studentKey: nameKey(student),
-        teacher: cleanName(get('teacher')),
-        note: cleanName(get('note'))
-      });
+      nameLines.push(lines[i]);
     }
+    if (!nameLines.length) return null;
+    var notes = lines.slice(i).map(function (l) { return l.text; });
+    var entity, members = [];
+    if (/^(turma|grupo)\b/i.test(nameLines[0].text)) {
+      entity = nameLines[0].text;
+      nameLines.slice(1).forEach(function (l) { members = members.concat(membersOf(l)); });
+    } else {
+      nameLines.forEach(function (l) { members = members.concat(membersOf(l.partial ? { segs: [{ text: l.text, strike: l.segs.every(function (s) { return s.strike; }) }] } : l)); });
+      entity = members.map(function (m) { return m.name; }).join(', ');
+      if (members.length === 2) entity = members[0].name + ' e ' + members[1].name;
+      if (members.length > 2) {
+        var names = members.map(function (m) { return m.name; });
+        entity = names.slice(0, -1).join(', ') + ' e ' + names[names.length - 1];
+      }
+    }
+    return { entity: entity, members: members.length > 1 || /^(turma|grupo)\b/i.test(entity) ? members : [], notes: notes };
+  }
+
+  // ---------- grid ----------
+
+  // grid = { cells: {'r,c': cell}, maxRow, maxCol }  (from FlexionXlsx)
+  function analyseGrid(grid) {
+    var cells = grid.cells;
+    var days = [];
+    for (var c = 1; c <= grid.maxCol; c++) {
+      var h = cells['1,' + c];
+      if (h && h.num != null && h.num > 30000 && h.num < 80000) days.push({ col: c, date: serialToISO(h.num) });
+    }
+    var result = { days: days, lessons: [], unrecognised: [], ignored: 0, month: null };
+    if (!days.length) { result.error = 'no_dates'; return result; }
+    var monthCount = {};
+    days.forEach(function (d) { monthCount[d.date.slice(0, 7)] = (monthCount[d.date.slice(0, 7)] || 0) + 1; });
+    result.month = Object.keys(monthCount).sort(function (a, b) { return monthCount[b] - monthCount[a]; })[0];
+
+    days.forEach(function (day) {
+      var slot = null;
+      for (var r = 2; r <= grid.maxRow; r++) {
+        var cell = cells[r + ',' + day.col];
+        if (!cell || !String(cell.text).trim()) continue;
+        var t = String(cell.text).trim();
+        var tm = t.match(TIME_LABEL);
+        if (tm) {
+          slot = { start: tm[1] + ':' + (tm[2] || '00'), end: tm[3] + ':' + (tm[4] || '00'), fill: cell.fill };
+          continue;
+        }
+        if (cell.num != null && !cell.runs) continue; // stray numbers
+        var fill = cell.fill || (slot && slot.fill) || null;
+        var cls = colorClass(fill);
+        var firstLine = t.split(/\n/)[0].trim();
+        var base = { id: cell.ref, ref: cell.ref, date: day.date, start: slot ? slot.start : null, end: slot ? slot.end : null, fill: fill, colorClass: cls, raw: t };
+        if (cls === 'fuchsia' || cls === 'orange' || NOT_LESSONS.some(function (re) { return re.test(firstLine); })) { result.ignored++; continue; }
+        var parsed = parseLessonText(cell.runs || [{ text: t, strike: false }]);
+        if (!parsed) { result.unrecognised.push(base); continue; }
+        base.entity = parsed.entity;
+        base.members = parsed.members;
+        base.notes = parsed.notes;
+        base.status = STATUS_BY_CLASS[cls] || 'confirm';
+        base.reason = cls === 'yellow' ? 'extra' : cls === 'none' ? 'no_colour' : cls === 'blue' ? 'unconfirmed' : null;
+        result.lessons.push(base);
+      }
+    });
+    result.aliases = mergeVariants(result.lessons);
     return result;
   }
 
-  function monthsIn(lessons) {
-    var set = {};
-    lessons.forEach(function (l) { set[l.month] = true; });
-    return Object.keys(set).sort().reverse();
+  // "Daniela Capucci" and "Daniela Capucci Cunha" are the same student. When one name
+  // is the start of exactly one longer name, both are counted under the form used
+  // most often in the month (the longer one on a tie). Every merge is shown to staff.
+  function mergeVariants(lessons) {
+    var names = {}, freq = {};
+    lessons.forEach(function (l) {
+      l.entity = l.entity.replace(/\s+/g, ' ').trim();
+      var k = fold(l.entity);
+      names[k] = l.entity;
+      freq[k] = (freq[k] || 0) + 1;
+    });
+    var keys = Object.keys(names);
+    var map = {};
+    keys.forEach(function (k) {
+      if (k.split(' ').length < 2) return;
+      var longer = keys.filter(function (o) { return o !== k && o.indexOf(k + ' ') === 0; });
+      if (longer.length !== 1) return;
+      var L = longer[0];
+      if (freq[k] > freq[L]) map[L] = k; else map[k] = L;
+    });
+    lessons.forEach(function (l) {
+      var k = fold(l.entity);
+      l.key = map[k] || k;
+      l.entityShown = names[l.key];
+    });
+    return Object.keys(map).map(function (k) { return { from: names[k], to: names[map[k]] }; });
   }
 
-  // ---------- hours (PB-02) ----------
+  // overrides: { lessonId: 'done' | 'missed' | 'late' }
+  function effectiveStatus(lesson, overrides) {
+    var o = overrides && overrides[lesson.id];
+    if (o === 'late') return 'late';
+    if (o === 'done' || o === 'missed') return o;
+    return lesson.status;
+  }
 
-  // Until PB-06 (counting rules) exists, every lesson row counts as taught.
-  function monthlyTotals(lessons, month) {
+  // Lessons to bill per student or group: held + late cancellations
+  function summarise(analysis, overrides) {
     var by = {};
-    lessons.forEach(function (l) {
-      if (l.month !== month) return;
-      if (!by[l.studentKey]) by[l.studentKey] = { studentKey: l.studentKey, student: l.student, lessons: 0, minutes: 0, detail: [] };
-      var e = by[l.studentKey];
-      e.spellings = e.spellings || {};
-      e.spellings[l.student] = (e.spellings[l.student] || 0) + 1;
-      by[l.studentKey].lessons++;
-      by[l.studentKey].minutes += l.minutes;
-      by[l.studentKey].detail.push(l);
+    analysis.lessons.forEach(function (l) {
+      var e = by[l.key] || (by[l.key] = { key: l.key, entity: l.entityShown || l.entity, done: 0, late: 0, missed: 0, confirm: 0, lessons: [], absences: 0 });
+      if (l.entityShown) e.entity = l.entityShown;
+      var st = effectiveStatus(l, overrides);
+      e[st]++;
+      if (st === 'done' || st === 'late') e.absences += (l.members || []).filter(function (m) { return m.absent; }).length;
+      e.lessons.push(l);
     });
     return Object.keys(by).map(function (k) {
-      // show the spelling used most often in the sheet
       var e = by[k];
-      e.student = Object.keys(e.spellings).sort(function (a, b) { return e.spellings[b] - e.spellings[a]; })[0];
-      delete e.spellings;
+      e.billable = e.done + e.late;
       return e;
-    })
-      .sort(function (a, b) { return a.student.localeCompare(b.student, 'pt-BR'); });
+    }).sort(function (a, b) { return a.entity.localeCompare(b.entity, 'pt-BR'); });
   }
 
-  function formatHHMM(minutes) {
-    return Math.floor(minutes / 60) + ':' + pad(minutes % 60);
+  function counts(analysis, overrides) {
+    var c = { done: 0, late: 0, missed: 0, confirm: 0 };
+    analysis.lessons.forEach(function (l) { c[effectiveStatus(l, overrides)]++; });
+    return c;
   }
 
-  function toDecimalHours(minutes) {
-    return Math.round(minutes / 60 * 100) / 100;
-  }
-
-  // ---------- amount (PB-04) ----------
-
-  // Works in cents to avoid floating point errors.
-  function amountDue(minutes, ratePerHour) {
-    var rateCents = Math.round(Number(ratePerHour) * 100);
-    if (!isFinite(rateCents) || rateCents < 0) return null;
-    return Math.round(minutes * rateCents / 60) / 100;
-  }
-
-  function parseMoney(value) {
-    var s = String(value == null ? '' : value).trim().replace(/[R$\s]/g, '');
-    if (!s) return null;
-    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
-    var n = Number(s);
-    return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null;
-  }
-
-  function formatBRL(value) {
-    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
-  }
-
-  // ---------- comparison with manual totals ----------
-
-  // Reference hours may be written "12,5", "12.5" or "12:30".
-  function parseHours(value) {
-    var s = String(value || '').trim();
-    var m = s.match(/^(\d+):(\d{2})$/);
-    if (m) return +m[1] * 60 + +m[2];
-    s = s.replace(',', '.');
-    var n = Number(s);
-    return s !== '' && isFinite(n) ? Math.round(n * 60) : null;
-  }
-
-  function parseReference(text) {
-    var rows = parseCSV(text);
-    if (!rows.length) return [];
-    var header = rows[0].map(headerKey);
-    var iName = header.indexOf('aluno');
-    var iHours = header.indexOf('horas');
-    if (iName < 0 || iHours < 0) return null;
-    return rows.slice(1).filter(function (r) { return r[iName] && r[iName].trim(); })
-      .map(function (r) { return { student: cleanName(r[iName]), studentKey: nameKey(r[iName]), minutes: parseHours(r[iHours]) }; });
-  }
-
-  function compareTotals(totals, reference, toleranceMinutes) {
-    var tol = toleranceMinutes == null ? 1 : toleranceMinutes;
+  // "Nome;Aulas" pasted from a sheet -> compare with billable counts
+  function compareCounts(summary, text) {
+    var rows = String(text || '').split(/\r?\n/).map(function (l) { return l.split(/[;\t,]/); })
+      .filter(function (r) { return r.length >= 2 && r[0].trim() && /^\s*\d+([.,]\d+)?\s*$/.test(r[1]); });
+    if (!rows.length) return null;
     var ref = {};
-    reference.forEach(function (r) { ref[r.studentKey] = r; });
-    var rows = [];
-    var matched = 0;
-    totals.forEach(function (t) {
-      var r = ref[t.studentKey];
-      if (!r) { rows.push({ student: t.student, auto: t.minutes, ref: null, diff: null, status: 'missing_in_reference' }); return; }
-      var diff = t.minutes - r.minutes;
-      var ok = Math.abs(diff) <= tol;
+    rows.forEach(function (r) { ref[fold(r[0])] = { name: r[0].trim(), n: Number(r[1].replace(',', '.')) }; });
+    var out = [], matched = 0;
+    summary.forEach(function (s) {
+      var r = ref[s.key] || ref[fold(s.entity)];
+      if (!r) { out.push({ entity: s.entity, app: s.billable, ref: null, status: 'missing_in_reference' }); return; }
+      var ok = r.n === s.billable;
       if (ok) matched++;
-      rows.push({ student: t.student, auto: t.minutes, ref: r.minutes, diff: diff, status: ok ? 'match' : 'diff' });
-      delete ref[t.studentKey];
+      out.push({ entity: s.entity, app: s.billable, ref: r.n, status: ok ? 'match' : 'diff' });
+      delete ref[fold(r.name)];
     });
-    Object.keys(ref).forEach(function (k) {
-      rows.push({ student: ref[k].student, auto: null, ref: ref[k].minutes, diff: null, status: 'missing_in_app' });
-    });
-    var compared = rows.length;
-    return { rows: rows, matched: matched, compared: compared,
-      matchRate: compared ? Math.round(matched / compared * 1000) / 10 : 0 };
+    Object.keys(ref).forEach(function (k) { out.push({ entity: ref[k].name, app: null, ref: ref[k].n, status: 'missing_in_app' }); });
+    return { rows: out, matched: matched, compared: out.length, matchRate: out.length ? Math.round(matched / out.length * 1000) / 10 : 0 };
   }
 
-  // ---------- spike SP-01: PIX copy-and-paste and WhatsApp link ----------
-
-  function crc16(str) {
-    // CRC-16/CCITT-FALSE, as required by the BR Code (EMV QRCPS) spec
-    var crc = 0xFFFF;
-    var bytes = unescape(encodeURIComponent(str));
-    for (var i = 0; i < bytes.length; i++) {
-      crc ^= bytes.charCodeAt(i) << 8;
-      for (var j = 0; j < 8; j++) {
-        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
-        crc &= 0xFFFF;
-      }
-    }
-    return ('0000' + crc.toString(16).toUpperCase()).slice(-4);
-  }
-
-  function tlv(id, value) {
-    var v = String(value);
-    return id + pad(v.length) + v;
-  }
-
-  function pixText(s, max) {
-    return stripAccents(String(s || '')).replace(/[^A-Za-z0-9 .\-]/g, '').trim().slice(0, max);
-  }
-
-  function pixPayload(opts) {
-    var account = tlv('00', 'br.gov.bcb.pix') + tlv('01', opts.key);
-    var payload = tlv('00', '01') +
-      tlv('26', account) +
-      tlv('52', '0000') +
-      tlv('53', '986') +
-      (opts.amount != null ? tlv('54', Number(opts.amount).toFixed(2)) : '') +
-      tlv('58', 'BR') +
-      tlv('59', pixText(opts.name, 25)) +
-      tlv('60', pixText(opts.city, 15)) +
-      tlv('62', tlv('05', opts.txid ? pixText(opts.txid, 25).replace(/[ .\-]/g, '') : '***')) +
-      '6304';
-    return payload + crc16(payload);
-  }
-
-  function normalizePhoneBR(phone) {
-    var d = String(phone || '').replace(/\D/g, '');
-    if (d.length === 10 || d.length === 11) d = '55' + d;
-    return /^55\d{10,11}$/.test(d) ? d : null;
-  }
-
-  function whatsappLink(phone, message) {
-    var p = normalizePhoneBR(phone);
-    var base = 'https://wa.me/' + (p || '');
-    return base + '?text=' + encodeURIComponent(message);
-  }
-
-  function fillTemplate(tpl, vars) {
-    return String(tpl).replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : '{' + k + '}'; });
-  }
-
-  var api = {
-    TIME_ZONE: TIME_ZONE,
-    DEFAULT_MAPPING: DEFAULT_MAPPING,
-    parseCSV: parseCSV,
-    parseDate: parseDate,
-    parseTime: parseTime,
-    toSaoPaulo: toSaoPaulo,
-    importSchedule: importSchedule,
-    monthsIn: monthsIn,
-    monthlyTotals: monthlyTotals,
-    formatHHMM: formatHHMM,
-    toDecimalHours: toDecimalHours,
-    amountDue: amountDue,
-    parseMoney: parseMoney,
-    formatBRL: formatBRL,
-    parseHours: parseHours,
-    parseReference: parseReference,
-    compareTotals: compareTotals,
-    crc16: crc16,
-    pixPayload: pixPayload,
-    normalizePhoneBR: normalizePhoneBR,
-    whatsappLink: whatsappLink,
-    fillTemplate: fillTemplate
-  };
-
+  var api = { colorClass: colorClass, serialToISO: serialToISO, parseLessonText: parseLessonText, analyseGrid: analyseGrid, summarise: summarise, counts: counts, effectiveStatus: effectiveStatus, compareCounts: compareCounts, fold: fold };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
-  else root.FlexionCore = api;
+  else root.FlexionGrid = api;
 })(typeof window !== 'undefined' ? window : this);
 </script>
-<script>/* Translation files. Every text shown on screen comes from here (DoD 5).
- * Brazilian Portuguese is the default; English is kept for the team and the TA. */
+<script>/* Translation files (DoD 5). Brazilian Portuguese is the default; French added in
+ * Sprint 2 because Eudes writes to us in French; English for the team and the TA. */
 (function (root) {
   'use strict';
   var messages = {
     'pt-BR': {
       'app.title': 'Flexion Sync',
-      'app.tagline': 'Horas e valores do mês a partir da planilha da escola',
-      'app.demoBanner': 'Protótipo do Sprint 1 · dados fictícios e anonimizados · login Google simulado',
+      'app.tagline': 'Contagem das aulas do mês a partir da planilha da escola',
+      'app.banner': 'Versão do Sprint 2 · a planilha é lida somente neste computador: nada é enviado nem guardado',
       'lang.label': 'Idioma',
-
-      'login.title': 'Entrar',
-      'login.text': 'Somente pessoas autorizadas pela escola podem ver os dados dos alunos.',
-      'login.google': 'Entrar com Google',
-      'login.pick': 'Escolha uma conta (simulação do Google)',
-      'login.denied': 'Esta conta não está autorizada. Peça acesso ao Eudes.',
-      'login.expired': 'Sua sessão expirou. Entre novamente.',
-      'login.cancel': 'Cancelar',
-      'login.other': 'Outra conta (não autorizada)',
       'nav.import': 'Importar',
-      'nav.overview': 'Resumo do mês',
+      'nav.summary': 'Resumo do mês',
+      'nav.review': 'A verificar',
       'nav.compare': 'Conferência',
-      'nav.spike': 'PIX e WhatsApp (teste)',
-      'nav.logout': 'Sair',
-      'nav.signedAs': 'Conectado como',
+      'nav.rules': 'Regras',
 
-      'import.title': 'Importar a agenda',
-      'import.text': 'Use a planilha do Google Sheets exportada em CSV (Arquivo → Fazer download → CSV). Nenhuma linha é apagada: as linhas com problema aparecem abaixo com o motivo.',
-      'import.sample': 'Usar a planilha de exemplo (out/2026)',
-      'import.file': 'Escolher arquivo CSV',
-      'import.paste': 'Ou cole o conteúdo da planilha aqui',
-      'import.pasteBtn': 'Importar texto colado',
-      'import.columns': 'Colunas esperadas',
-      'import.summary': '{rows} linhas lidas · {ok} aulas importadas · {bad} linhas rejeitadas',
-      'import.rejectedTitle': 'Linhas rejeitadas',
-      'import.noRejected': 'Nenhuma linha rejeitada.',
-      'import.missingColumns': 'Colunas não encontradas: {cols}. Verifique o cabeçalho da planilha.',
-      'import.empty': 'O arquivo está vazio.',
-      'import.goOverview': 'Ver o resumo do mês',
-      'import.row': 'Linha',
-      'import.content': 'Conteúdo',
-      'import.reason': 'Motivo',
+      'import.title': 'Importar a planilha do mês',
+      'import.step1': 'No Google Sheets: Arquivo → Fazer download → Microsoft Excel (.xlsx).',
+      'import.step2': 'Escolha o arquivo baixado abaixo. As cores e os nomes riscados são lidos como na planilha.',
+      'import.file': 'Escolher o arquivo .xlsx',
+      'import.sample': 'Usar o exemplo fictício (out/2026)',
+      'import.sheet': 'Aba',
+      'import.reading': 'Lendo o arquivo…',
+      'import.month': 'Mês',
+      'import.found': '{lessons} aulas encontradas · {entities} alunos ou grupos · {confirm} a confirmar',
+      'import.ignored': '{n} células ignoradas (almoço, compromissos, reuniões, “Aula”)',
+      'import.aliases': 'Nomes agrupados',
+      'import.aliasLine': '“{from}” contado como “{to}”',
+      'import.unrecognised': 'Células sem nome reconhecido',
+      'import.goSummary': 'Ver o resumo do mês',
+      'import.error.not_xlsx': 'Este arquivo não é um .xlsx. Baixe a planilha em Microsoft Excel (.xlsx).',
+      'import.error.no_dates': 'Nenhuma data encontrada na linha 1 desta aba. Escolha a aba do mês.',
+      'import.error.read': 'Não foi possível ler o arquivo. Baixe-o de novo em .xlsx e tente outra vez.',
+      'import.error.browser': 'Este navegador é antigo demais para ler o arquivo. Use Chrome, Edge, Firefox ou Safari atualizado.',
 
-      'reason.missing_student': 'Aluno não informado',
-      'reason.invalid_date': 'Data inválida',
-      'reason.invalid_start': 'Horário de início ilegível',
-      'reason.invalid_end': 'Horário de fim ilegível',
-      'reason.end_before_start': 'O fim é antes do início',
-      'reason.too_long': 'Aula com mais de 6 horas',
-      'reason.duplicate': 'Linha repetida (igual à linha {row})',
+      'summary.title': 'Resumo do mês',
+      'summary.empty': 'Nenhuma planilha importada ainda. Comece pela aba Importar.',
+      'summary.entity': 'Aluno ou grupo',
+      'summary.done': 'Dadas',
+      'summary.late': 'Canc. tardio',
+      'summary.missed': 'Não dadas',
+      'summary.confirm': 'A confirmar',
+      'summary.billable': 'A faturar',
+      'summary.total': 'Total',
+      'summary.detail': 'Ver aulas',
+      'summary.hide': 'Esconder',
+      'summary.pending': '{n} aulas ainda a confirmar: os totais podem mudar. Veja a aba A verificar.',
+      'summary.copy': 'Copiar a tabela',
+      'summary.copied': 'Tabela copiada: cole no Google Sheets',
+      'summary.absent': 'ausente',
+      'summary.date': 'Data',
+      'summary.time': 'Horário',
+      'summary.status': 'Situação',
+      'summary.notes': 'Observações',
+      'summary.rule': 'A faturar = aulas dadas (verde) + cancelamentos tardios marcados por você.',
 
-      'overview.title': 'Resumo do mês',
-      'overview.month': 'Mês',
-      'overview.rule': 'Regra provisória: toda aula da planilha conta como dada (aulas canceladas e reposições serão tratadas no Sprint 2).',
-      'overview.rateDefault': 'Valor por hora padrão',
-      'overview.ratePlaceholder': 'Valor provisório: o valor real ainda não foi confirmado pela escola.',
-      'overview.student': 'Aluno',
-      'overview.lessons': 'Aulas',
-      'overview.hours': 'Horas',
-      'overview.decimal': 'Horas (decimal)',
-      'overview.rate': 'R$ / hora',
-      'overview.amount': 'Valor devido',
-      'overview.total': 'Total',
-      'overview.detail': 'Ver aulas',
-      'overview.hide': 'Esconder',
-      'overview.empty': 'Nenhuma aula importada ainda. Comece pela aba Importar.',
-      'overview.emptyMonth': 'Nenhuma aula neste mês.',
-      'overview.invalidRate': 'Valor inválido',
-      'overview.date': 'Data',
-      'overview.time': 'Horário',
-      'overview.teacher': 'Professor',
-      'overview.note': 'Observação',
+      'status.done': 'Dada',
+      'status.missed': 'Não dada',
+      'status.late': 'Cancelamento tardio (conta)',
+      'status.confirm': 'A confirmar',
+      'reason.unconfirmed': 'azul claro: ainda não confirmada',
+      'reason.extra': 'amarelo: aula extra',
+      'reason.no_colour': 'sem cor',
 
-      'compare.title': 'Conferência com o cálculo manual',
-      'compare.text': 'Compare os totais do aplicativo com os totais calculados à mão para o mesmo mês. Meta do Sprint 1: pelo menos 95% iguais, e cada diferença explicada.',
-      'compare.sample': 'Usar os totais de referência do exemplo',
-      'compare.file': 'Escolher arquivo de totais (colunas Aluno e Horas)',
-      'compare.needImport': 'Importe primeiro a agenda.',
-      'compare.result': '{matched} de {compared} alunos iguais ({rate}%)',
+      'review.title': 'A verificar antes de faturar',
+      'review.confirmTitle': 'Aulas a confirmar',
+      'review.confirmText': 'Aulas em azul claro, amarelo ou sem cor. Confirme depois de conferir no WhatsApp.',
+      'review.missedTitle': 'Aulas não dadas (vermelho)',
+      'review.missedText': 'Marque as que foram canceladas fora do prazo pelo aluno: elas contam como dadas.',
+      'review.unrecTitle': 'Células sem nome reconhecido',
+      'review.unrecText': 'Estas células têm texto, mas nenhum nome de aluno foi reconhecido. Não são contadas.',
+      'review.none': 'Nada a verificar.',
+      'review.markDone': 'Dada',
+      'review.markMissed': 'Não dada',
+      'review.markLate': 'Cancelamento tardio',
+      'review.undo': 'Desfazer',
+      'review.decided': 'Decidido: {status}',
+      'review.note': 'Suas escolhas ficam só nesta página e somem ao fechar.',
+
+      'compare.title': 'Conferência com a sua contagem',
+      'compare.text': 'Cole a sua contagem do mês, uma linha por aluno ou grupo: nome; número de aulas. Meta do projeto: pelo menos 95% iguais.',
+      'compare.placeholder': 'Ana Souza;6\nTurma Alfa;7',
+      'compare.run': 'Comparar',
+      'compare.needImport': 'Importe primeiro a planilha.',
+      'compare.invalid': 'Nenhuma linha válida. Use o formato: nome; número.',
+      'compare.result': '{matched} de {compared} iguais ({rate}%)',
       'compare.goalMet': 'Meta de 95% atingida',
       'compare.goalNotMet': 'Meta de 95% não atingida',
       'compare.app': 'Aplicativo',
-      'compare.manual': 'Manual',
-      'compare.diff': 'Diferença',
+      'compare.manual': 'Sua contagem',
       'compare.status': 'Situação',
       'compare.status.match': 'Igual',
       'compare.status.diff': 'Diferente',
-      'compare.status.missing_in_reference': 'Falta no cálculo manual',
+      'compare.status.missing_in_reference': 'Falta na sua contagem',
       'compare.status.missing_in_app': 'Falta no aplicativo',
-      'compare.invalid': 'Arquivo de totais inválido: são necessárias as colunas Aluno e Horas.',
-      'compare.note': 'Os totais do exemplo vêm de um segundo cálculo, feito separadamente em Python. Os totais reais das filhas do Eudes ainda não foram recebidos.',
 
-      'spike.title': 'Teste técnico: PIX copia e cola e mensagem de WhatsApp',
-      'spike.text': 'Spike SP-01. Não é uma funcionalidade final: serve para decidir se o Sprint 2 pode gerar o código PIX e o link de WhatsApp sem integração bancária.',
-      'spike.student': 'Aluno',
-      'spike.phone': 'Telefone do aluno (fictício)',
-      'spike.key': 'Chave PIX da escola (fictícia)',
-      'spike.generate': 'Gerar',
-      'spike.pixCode': 'PIX copia e cola',
-      'spike.copy': 'Copiar',
-      'spike.copied': 'Copiado',
-      'spike.message': 'Mensagem',
-      'spike.open': 'Abrir no WhatsApp',
-      'spike.invalidPhone': 'Telefone inválido (use DDD + número).',
-      'spike.template': 'Olá, {name}! Em {month} você teve {lessons} aulas na Flexion, total de {hours} horas. Valor: {amount}. O pagamento vence no dia 10. PIX copia e cola: {pix}',
-      'spike.needImport': 'Importe primeiro a agenda.',
+      'rules.title': 'Como o aplicativo conta',
+      'rules.text': 'Regras explicadas por Eudes em 23/11/2026. A cor da célula decide a situação da aula.',
+      'rules.green': 'Verde: aula dada. Conta.',
+      'rules.red': 'Vermelho: aula não dada. Não conta, salvo cancelamento tardio marcado na aba A verificar.',
+      'rules.yellow': 'Amarelo: aula extra. Fica a confirmar.',
+      'rules.blue': 'Azul claro: ainda não confirmada. Fica a confirmar.',
+      'rules.ignored': 'Fúcsia (compromissos), laranja (almoço e sábado), branco (livre) e “Aula” (estudos do Eudes): não são aulas.',
+      'rules.group': 'Grupos: uma aula por grupo; os nomes riscados aparecem como ausentes.',
+      'rules.names': 'O mesmo aluno escrito de formas diferentes é agrupado, e o agrupamento é mostrado na importação.',
+      'rules.open': 'Perguntas em aberto: como marcar um cancelamento tardio na planilha; se os dois tons de vermelho têm sentidos diferentes.',
 
-      'footer.text': 'Flexion Sync · protótipo do Sprint 1 · Agile Project Management, ITS · nenhum dado real de aluno'
+      'footer.text': 'Flexion Sync · Sprint 2 · Agile Project Management, ITS'
+    },
+    fr: {
+      'app.title': 'Flexion Sync',
+      'app.tagline': 'Décompte des cours du mois à partir du planning de l’école',
+      'app.banner': 'Version du Sprint 2 · le planning est lu uniquement sur cet ordinateur : rien n’est envoyé ni conservé',
+      'lang.label': 'Langue',
+      'nav.import': 'Importer',
+      'nav.summary': 'Résumé du mois',
+      'nav.review': 'À vérifier',
+      'nav.compare': 'Comparaison',
+      'nav.rules': 'Règles',
+
+      'import.title': 'Importer le planning du mois',
+      'import.step1': 'Dans Google Sheets : Fichier → Télécharger → Microsoft Excel (.xlsx).',
+      'import.step2': 'Choisissez le fichier téléchargé ci-dessous. Les couleurs et les noms barrés sont lus comme dans le planning.',
+      'import.file': 'Choisir le fichier .xlsx',
+      'import.sample': 'Utiliser l’exemple fictif (oct. 2026)',
+      'import.sheet': 'Onglet',
+      'import.reading': 'Lecture du fichier…',
+      'import.month': 'Mois',
+      'import.found': '{lessons} cours trouvés · {entities} élèves ou groupes · {confirm} à confirmer',
+      'import.ignored': '{n} cases ignorées (déjeuner, rendez-vous, réunions, « Aula »)',
+      'import.aliases': 'Noms regroupés',
+      'import.aliasLine': '« {from} » compté comme « {to} »',
+      'import.unrecognised': 'Cases sans nom reconnu',
+      'import.goSummary': 'Voir le résumé du mois',
+      'import.error.not_xlsx': 'Ce fichier n’est pas un .xlsx. Téléchargez le planning au format Microsoft Excel (.xlsx).',
+      'import.error.no_dates': 'Aucune date trouvée en ligne 1 de cet onglet. Choisissez l’onglet du mois.',
+      'import.error.read': 'Impossible de lire le fichier. Téléchargez-le à nouveau en .xlsx et réessayez.',
+      'import.error.browser': 'Ce navigateur est trop ancien pour lire le fichier. Utilisez Chrome, Edge, Firefox ou Safari à jour.',
+
+      'summary.title': 'Résumé du mois',
+      'summary.empty': 'Aucun planning importé. Commencez par l’onglet Importer.',
+      'summary.entity': 'Élève ou groupe',
+      'summary.done': 'Réalisés',
+      'summary.late': 'Annul. tardive',
+      'summary.missed': 'Non réalisés',
+      'summary.confirm': 'À confirmer',
+      'summary.billable': 'À facturer',
+      'summary.total': 'Total',
+      'summary.detail': 'Voir les cours',
+      'summary.hide': 'Masquer',
+      'summary.pending': '{n} cours encore à confirmer : les totaux peuvent changer. Voir l’onglet À vérifier.',
+      'summary.copy': 'Copier le tableau',
+      'summary.copied': 'Tableau copié : collez-le dans Google Sheets',
+      'summary.absent': 'absent',
+      'summary.date': 'Date',
+      'summary.time': 'Horaire',
+      'summary.status': 'Statut',
+      'summary.notes': 'Remarques',
+      'summary.rule': 'À facturer = cours réalisés (vert) + annulations tardives que vous avez marquées.',
+
+      'status.done': 'Réalisé',
+      'status.missed': 'Non réalisé',
+      'status.late': 'Annulation tardive (compte)',
+      'status.confirm': 'À confirmer',
+      'reason.unconfirmed': 'bleu clair : pas encore confirmé',
+      'reason.extra': 'jaune : cours supplémentaire',
+      'reason.no_colour': 'sans couleur',
+
+      'review.title': 'À vérifier avant de facturer',
+      'review.confirmTitle': 'Cours à confirmer',
+      'review.confirmText': 'Cours en bleu clair, jaune ou sans couleur. Confirmez après avoir vérifié sur WhatsApp.',
+      'review.missedTitle': 'Cours non réalisés (rouge)',
+      'review.missedText': 'Marquez ceux que l’élève a annulés hors délai : ils comptent comme réalisés.',
+      'review.unrecTitle': 'Cases sans nom reconnu',
+      'review.unrecText': 'Ces cases contiennent du texte, mais aucun nom d’élève n’a été reconnu. Elles ne sont pas comptées.',
+      'review.none': 'Rien à vérifier.',
+      'review.markDone': 'Réalisé',
+      'review.markMissed': 'Non réalisé',
+      'review.markLate': 'Annulation tardive',
+      'review.undo': 'Annuler',
+      'review.decided': 'Décidé : {status}',
+      'review.note': 'Vos choix restent sur cette page et disparaissent à la fermeture.',
+
+      'compare.title': 'Comparaison avec votre décompte',
+      'compare.text': 'Collez votre décompte du mois, une ligne par élève ou groupe : nom ; nombre de cours. Objectif du projet : au moins 95 % identiques.',
+      'compare.placeholder': 'Ana Souza;6\nTurma Alfa;7',
+      'compare.run': 'Comparer',
+      'compare.needImport': 'Importez d’abord le planning.',
+      'compare.invalid': 'Aucune ligne valide. Utilisez le format : nom ; nombre.',
+      'compare.result': '{matched} sur {compared} identiques ({rate} %)',
+      'compare.goalMet': 'Objectif de 95 % atteint',
+      'compare.goalNotMet': 'Objectif de 95 % non atteint',
+      'compare.app': 'Application',
+      'compare.manual': 'Votre décompte',
+      'compare.status': 'Statut',
+      'compare.status.match': 'Identique',
+      'compare.status.diff': 'Différent',
+      'compare.status.missing_in_reference': 'Absent de votre décompte',
+      'compare.status.missing_in_app': 'Absent de l’application',
+
+      'rules.title': 'Comment l’application compte',
+      'rules.text': 'Règles expliquées par Eudes le 23/11/2026. La couleur de la case décide du statut du cours.',
+      'rules.green': 'Vert : cours réalisé. Compte.',
+      'rules.red': 'Rouge : cours non réalisé. Ne compte pas, sauf annulation tardive marquée dans l’onglet À vérifier.',
+      'rules.yellow': 'Jaune : cours supplémentaire. Reste à confirmer.',
+      'rules.blue': 'Bleu clair : pas encore confirmé. Reste à confirmer.',
+      'rules.ignored': 'Fuchsia (rendez-vous), orange (déjeuner et samedi), blanc (libre) et « Aula » (études d’Eudes) : ce ne sont pas des cours.',
+      'rules.group': 'Groupes : un cours par groupe ; les noms barrés apparaissent comme absents.',
+      'rules.names': 'Un même élève écrit de plusieurs façons est regroupé, et le regroupement est affiché à l’import.',
+      'rules.open': 'Questions ouvertes : comment marquer une annulation tardive dans le planning ; si les deux rouges ont un sens différent.',
+
+      'footer.text': 'Flexion Sync · Sprint 2 · Agile Project Management, ITS'
     },
     en: {
       'app.title': 'Flexion Sync',
-      'app.tagline': 'Monthly hours and amounts from the school\'s spreadsheet',
-      'app.demoBanner': 'Sprint 1 prototype · fictitious, anonymised data · simulated Google sign-in',
+      'app.tagline': 'Monthly lesson count from the school’s schedule',
+      'app.banner': 'Sprint 2 version · the schedule is read on this computer only: nothing is sent or stored',
       'lang.label': 'Language',
-
-      'login.title': 'Sign in',
-      'login.text': 'Only people authorised by the school can see student data.',
-      'login.google': 'Sign in with Google',
-      'login.pick': 'Choose an account (Google simulation)',
-      'login.denied': 'This account is not authorised. Ask Eudes for access.',
-      'login.expired': 'Your session has expired. Please sign in again.',
-      'login.cancel': 'Cancel',
-      'login.other': 'Another account (not authorised)',
       'nav.import': 'Import',
-      'nav.overview': 'Monthly overview',
+      'nav.summary': 'Monthly summary',
+      'nav.review': 'To check',
       'nav.compare': 'Cross-check',
-      'nav.spike': 'PIX and WhatsApp (spike)',
-      'nav.logout': 'Sign out',
-      'nav.signedAs': 'Signed in as',
+      'nav.rules': 'Rules',
 
-      'import.title': 'Import the schedule',
-      'import.text': 'Use the Google Sheets file exported as CSV (File → Download → CSV). No row is dropped silently: rows with a problem are listed below with the reason.',
-      'import.sample': 'Use the sample sheet (Oct 2026)',
-      'import.file': 'Choose a CSV file',
-      'import.paste': 'Or paste the sheet content here',
-      'import.pasteBtn': 'Import pasted text',
-      'import.columns': 'Expected columns',
-      'import.summary': '{rows} rows read · {ok} lessons imported · {bad} rows rejected',
-      'import.rejectedTitle': 'Rejected rows',
-      'import.noRejected': 'No rejected rows.',
-      'import.missingColumns': 'Columns not found: {cols}. Check the sheet header.',
-      'import.empty': 'The file is empty.',
-      'import.goOverview': 'Open the monthly overview',
-      'import.row': 'Row',
-      'import.content': 'Content',
-      'import.reason': 'Reason',
+      'import.title': 'Import the month’s schedule',
+      'import.step1': 'In Google Sheets: File → Download → Microsoft Excel (.xlsx).',
+      'import.step2': 'Choose the downloaded file below. Colours and struck-through names are read as in the sheet.',
+      'import.file': 'Choose the .xlsx file',
+      'import.sample': 'Use the fictitious sample (Oct 2026)',
+      'import.sheet': 'Sheet',
+      'import.reading': 'Reading the file…',
+      'import.month': 'Month',
+      'import.found': '{lessons} lessons found · {entities} students or groups · {confirm} to confirm',
+      'import.ignored': '{n} cells ignored (lunch, appointments, meetings, “Aula”)',
+      'import.aliases': 'Names grouped',
+      'import.aliasLine': '“{from}” counted as “{to}”',
+      'import.unrecognised': 'Cells with no recognised name',
+      'import.goSummary': 'Open the monthly summary',
+      'import.error.not_xlsx': 'This file is not an .xlsx. Download the sheet as Microsoft Excel (.xlsx).',
+      'import.error.no_dates': 'No dates found in row 1 of this sheet. Choose the month’s sheet.',
+      'import.error.read': 'The file could not be read. Download it again as .xlsx and retry.',
+      'import.error.browser': 'This browser is too old to read the file. Use an up-to-date Chrome, Edge, Firefox or Safari.',
 
-      'reason.missing_student': 'No student name',
-      'reason.invalid_date': 'Invalid date',
-      'reason.invalid_start': 'Start time unreadable',
-      'reason.invalid_end': 'End time unreadable',
-      'reason.end_before_start': 'End is before start',
-      'reason.too_long': 'Lesson longer than 6 hours',
-      'reason.duplicate': 'Repeated row (same as row {row})',
+      'summary.title': 'Monthly summary',
+      'summary.empty': 'No schedule imported yet. Start with the Import tab.',
+      'summary.entity': 'Student or group',
+      'summary.done': 'Held',
+      'summary.late': 'Late cancel.',
+      'summary.missed': 'Not held',
+      'summary.confirm': 'To confirm',
+      'summary.billable': 'To bill',
+      'summary.total': 'Total',
+      'summary.detail': 'Show lessons',
+      'summary.hide': 'Hide',
+      'summary.pending': '{n} lessons still to confirm: totals may change. See the To check tab.',
+      'summary.copy': 'Copy the table',
+      'summary.copied': 'Table copied: paste it into Google Sheets',
+      'summary.absent': 'absent',
+      'summary.date': 'Date',
+      'summary.time': 'Time',
+      'summary.status': 'Status',
+      'summary.notes': 'Notes',
+      'summary.rule': 'To bill = lessons held (green) + late cancellations you marked.',
 
-      'overview.title': 'Monthly overview',
-      'overview.month': 'Month',
-      'overview.rule': 'Temporary rule: every lesson in the sheet counts as taught (cancelled and make-up lessons are handled in Sprint 2).',
-      'overview.rateDefault': 'Default hourly rate',
-      'overview.ratePlaceholder': 'Placeholder rate: the real rate has not been confirmed by the school yet.',
-      'overview.student': 'Student',
-      'overview.lessons': 'Lessons',
-      'overview.hours': 'Hours',
-      'overview.decimal': 'Hours (decimal)',
-      'overview.rate': 'R$ / hour',
-      'overview.amount': 'Amount due',
-      'overview.total': 'Total',
-      'overview.detail': 'Show lessons',
-      'overview.hide': 'Hide',
-      'overview.empty': 'No lessons imported yet. Start with the Import tab.',
-      'overview.emptyMonth': 'No lessons this month.',
-      'overview.invalidRate': 'Invalid rate',
-      'overview.date': 'Date',
-      'overview.time': 'Time',
-      'overview.teacher': 'Teacher',
-      'overview.note': 'Note',
+      'status.done': 'Held',
+      'status.missed': 'Not held',
+      'status.late': 'Late cancellation (counts)',
+      'status.confirm': 'To confirm',
+      'reason.unconfirmed': 'light blue: not confirmed yet',
+      'reason.extra': 'yellow: extra lesson',
+      'reason.no_colour': 'no colour',
 
-      'compare.title': 'Cross-check with the manual calculation',
-      'compare.text': 'Compare the app\'s totals with totals worked out by hand for the same month. Sprint 1 target: at least 95% identical, and every difference explained.',
-      'compare.sample': 'Use the sample reference totals',
-      'compare.file': 'Choose a totals file (columns Aluno and Horas)',
+      'review.title': 'To check before billing',
+      'review.confirmTitle': 'Lessons to confirm',
+      'review.confirmText': 'Lessons in light blue, yellow or without colour. Confirm them after checking WhatsApp.',
+      'review.missedTitle': 'Lessons not held (red)',
+      'review.missedText': 'Mark those the student cancelled too late: they count as held.',
+      'review.unrecTitle': 'Cells with no recognised name',
+      'review.unrecText': 'These cells contain text but no student name was recognised. They are not counted.',
+      'review.none': 'Nothing to check.',
+      'review.markDone': 'Held',
+      'review.markMissed': 'Not held',
+      'review.markLate': 'Late cancellation',
+      'review.undo': 'Undo',
+      'review.decided': 'Decided: {status}',
+      'review.note': 'Your choices stay on this page and are lost when it is closed.',
+
+      'compare.title': 'Cross-check with your own count',
+      'compare.text': 'Paste your count for the month, one line per student or group: name; number of lessons. Project target: at least 95% identical.',
+      'compare.placeholder': 'Ana Souza;6\nTurma Alfa;7',
+      'compare.run': 'Compare',
       'compare.needImport': 'Import the schedule first.',
-      'compare.result': '{matched} of {compared} students identical ({rate}%)',
+      'compare.invalid': 'No valid line. Use the format: name; number.',
+      'compare.result': '{matched} of {compared} identical ({rate}%)',
       'compare.goalMet': '95% target met',
       'compare.goalNotMet': '95% target not met',
       'compare.app': 'App',
-      'compare.manual': 'Manual',
-      'compare.diff': 'Difference',
+      'compare.manual': 'Your count',
       'compare.status': 'Status',
       'compare.status.match': 'Identical',
       'compare.status.diff': 'Different',
-      'compare.status.missing_in_reference': 'Missing from manual totals',
+      'compare.status.missing_in_reference': 'Missing from your count',
       'compare.status.missing_in_app': 'Missing from the app',
-      'compare.invalid': 'Invalid totals file: columns Aluno and Horas are required.',
-      'compare.note': 'The sample totals come from a second calculation written separately in Python. The real totals from Eudes\'s daughters have not been received yet.',
 
-      'spike.title': 'Technical spike: PIX copy-and-paste and WhatsApp message',
-      'spike.text': 'Spike SP-01. Not a final feature: it shows whether Sprint 2 can generate the PIX code and the WhatsApp link without any bank integration.',
-      'spike.student': 'Student',
-      'spike.phone': 'Student phone (fictitious)',
-      'spike.key': 'School PIX key (fictitious)',
-      'spike.generate': 'Generate',
-      'spike.pixCode': 'PIX copy-and-paste',
-      'spike.copy': 'Copy',
-      'spike.copied': 'Copied',
-      'spike.message': 'Message',
-      'spike.open': 'Open in WhatsApp',
-      'spike.invalidPhone': 'Invalid phone number (area code + number).',
-      'spike.template': 'Olá, {name}! Em {month} você teve {lessons} aulas na Flexion, total de {hours} horas. Valor: {amount}. O pagamento vence no dia 10. PIX copia e cola: {pix}',
-      'spike.needImport': 'Import the schedule first.',
+      'rules.title': 'How the app counts',
+      'rules.text': 'Rules explained by Eudes on 23 Nov 2026. The cell colour decides the lesson status.',
+      'rules.green': 'Green: lesson held. Counts.',
+      'rules.red': 'Red: lesson not held. Does not count, unless marked as a late cancellation in the To check tab.',
+      'rules.yellow': 'Yellow: extra lesson. Stays to confirm.',
+      'rules.blue': 'Light blue: not confirmed yet. Stays to confirm.',
+      'rules.ignored': 'Fuchsia (appointments), orange (lunch and Saturday), white (free) and “Aula” (Eudes’s studies): not lessons.',
+      'rules.group': 'Groups: one lesson per group; struck-through names are shown as absent.',
+      'rules.names': 'The same student written in different ways is grouped, and the grouping is shown at import.',
+      'rules.open': 'Open questions: how to mark a late cancellation in the sheet; whether the two shades of red mean different things.',
 
-      'footer.text': 'Flexion Sync · Sprint 1 prototype · Agile Project Management, ITS · no real student data'
+      'footer.text': 'Flexion Sync · Sprint 2 · Agile Project Management, ITS'
     }
   };
-  var api = { messages: messages, defaultLocale: 'pt-BR' };
+  function pickLocale(nav) {
+    var l = String(nav || '').toLowerCase();
+    if (l.indexOf('fr') === 0) return 'fr';
+    if (l.indexOf('en') === 0) return 'en';
+    return 'pt-BR';
+  }
+  var api = { messages: messages, defaultLocale: 'pt-BR', pickLocale: pickLocale };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.FlexionI18n = api;
 })(typeof window !== 'undefined' ? window : this);
 </script>
-<script>/* Flexion Sync - screens (Sprint 1 prototype) */
+<script>/* Flexion Sync - screens (Sprint 2) */
 (function () {
   'use strict';
-  var C = window.FlexionCore;
+  var X = window.FlexionXlsx;
+  var G = window.FlexionGrid;
   var I = window.FlexionI18n;
   var DATA = window.FLEXION_DATA;
-  var SESSION_MINUTES = 30;
 
   var state = {
     locale: I.defaultLocale,
-    user: null,
-    lastActivity: Date.now(),
-    imported: null,
-    month: null,
-    defaultRate: 60,
-    rates: {},
+    workbook: null,
+    sheetIndex: 0,
+    analysis: null,
+    overrides: {},
     open: {},
-    reference: null
+    error: null,
+    busy: false,
+    compareText: '',
+    copied: false
   };
 
   // ---------- helpers ----------
@@ -834,274 +1082,229 @@ footer { text-align: center; color: var(--muted); font-size: 12px; padding: 20px
     var m = I.messages[state.locale][key];
     if (m == null) m = I.messages[I.defaultLocale][key];
     if (m == null) return key;
-    return vars ? C.fillTemplate(m, vars) : m;
+    return vars ? String(m).replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : ''; }) : m;
   }
-  function store(key, value) { try { localStorage.setItem('flexion.' + key, JSON.stringify(value)); } catch (e) { /* storage unavailable */ } }
-  function load(key) { try { return JSON.parse(localStorage.getItem('flexion.' + key)); } catch (e) { return null; } }
+  function store(k, v) { try { localStorage.setItem('flexion.' + k, JSON.stringify(v)); } catch (e) { /* no storage */ } }
+  function load(k) { try { return JSON.parse(localStorage.getItem('flexion.' + k)); } catch (e) { return null; } }
   function monthLabel(ym) {
     var p = ym.split('-');
     var s = new Intl.DateTimeFormat(state.locale, { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(Date.UTC(+p[0], +p[1] - 1, 15)));
     return s.charAt(0).toUpperCase() + s.slice(1);
   }
-  function dateLabel(iso) { var p = iso.split('-'); return p[2] + '/' + p[1] + '/' + p[0]; }
-  function rateFor(key) { return state.rates[key] != null ? state.rates[key] : state.defaultRate; }
-  function decimal(n) { return new Intl.NumberFormat(state.locale, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n); }
+  function dayLabel(iso) {
+    return new Intl.DateTimeFormat(state.locale, { weekday: 'short', day: '2-digit', month: '2-digit', timeZone: 'UTC' }).format(new Date(iso + 'T12:00:00Z'));
+  }
+  function swatch(hex) { return '<i class="sw" style="background:#' + esc(hex || 'ffffff') + '"></i>'; }
+  function statusPill(st) {
+    var cls = st === 'done' || st === 'late' ? 'ok' : st === 'missed' ? 'bad' : 'wait';
+    return '<span class="pill ' + cls + '">' + esc(t('status.' + st)) + '</span>';
+  }
+  function bytesFromBase64(b64) {
+    var bin = atob(b64), out = new Uint8Array(bin.length);
+    for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
 
-  // ---------- translations ----------
+  // ---------- language ----------
   function applyLocale() {
     document.documentElement.lang = state.locale;
     document.querySelectorAll('[data-i18n]').forEach(function (el) { el.textContent = t(el.getAttribute('data-i18n')); });
     $('lang').value = state.locale;
+    $('cmp-text').placeholder = t('compare.placeholder');
     renderAll();
   }
 
-  // ---------- access (PB-05) ----------
-  function showLogin(messageKey) {
-    state.user = null;
-    $('login').classList.remove('hidden');
-    $('app').classList.add('hidden');
-    $('who').classList.add('hidden');
-    $('picker').classList.add('hidden');
-    var msg = $('login-msg');
-    if (messageKey) { msg.textContent = t(messageKey); msg.dataset.key = messageKey; msg.classList.remove('hidden'); }
-    else { msg.classList.add('hidden'); msg.dataset.key = ''; }
-  }
-
-  function signIn(email) {
-    var allowed = DATA.accounts.some(function (a) { return a.email === email && a.allowed; });
-    if (!allowed) { showLogin('login.denied'); return; }
-    state.user = email;
-    state.lastActivity = Date.now();
-    $('login').classList.add('hidden');
-    $('app').classList.remove('hidden');
-    $('who').classList.remove('hidden');
-    $('who-email').textContent = email;
-    selectTab(state.imported ? 'overview' : 'import');
-  }
-
-  function renderAccounts() {
-    var ul = $('accounts');
-    ul.innerHTML = '';
-    DATA.accounts.forEach(function (a) {
-      var li = document.createElement('li');
-      var b = document.createElement('button');
-      b.textContent = a.email + (a.allowed ? '' : '  (' + t('login.other') + ')');
-      b.onclick = function () { signIn(a.email); };
-      li.appendChild(b); ul.appendChild(li);
-    });
-  }
-
-  function checkSession() {
-    if (state.user && Date.now() - state.lastActivity > SESSION_MINUTES * 60000) showLogin('login.expired');
-  }
-  ['click', 'keydown'].forEach(function (ev) {
-    document.addEventListener(ev, function () { checkSession(); if (state.user) state.lastActivity = Date.now(); }, true);
-  });
-  setInterval(checkSession, 30000);
-
-  // ---------- tabs ----------
   function selectTab(name) {
     document.querySelectorAll('.tabs button').forEach(function (b) { b.classList.toggle('active', b.dataset.tab === name); });
     document.querySelectorAll('.tab').forEach(function (s) { s.classList.toggle('hidden', s.id !== 'tab-' + name); });
     window.scrollTo(0, 0);
   }
 
-  // ---------- import (PB-01) ----------
-  function doImport(text) {
-    if (!String(text || '').trim()) { state.imported = { error: 'import.empty' }; renderImport(); return; }
-    var r = C.importSchedule(text, DATA.mapping);
-    if (r.missingColumns.length) { state.imported = { error: 'import.missingColumns', cols: r.missingColumns.join(', ') }; renderImport(); return; }
-    state.imported = r;
-    var months = C.monthsIn(r.lessons);
-    state.month = months.indexOf('2026-10') >= 0 ? '2026-10' : months[0];
-    state.reference = null;
+  // ---------- import ----------
+  function openBytes(bytes) {
+    if (typeof DecompressionStream === 'undefined') { state.error = 'import.error.browser'; renderAll(); return; }
+    state.busy = true; state.error = null; renderImport();
+    X.readWorkbook(bytes).then(function (wb) {
+      state.workbook = wb;
+      var visible = wb.sheets.map(function (s, i) { return { s: s, i: i }; }).filter(function (x) { return !x.s.hidden; });
+      var withDates = visible.filter(function (x) { return !G.analyseGrid(x.s.grid).error; });
+      state.sheetIndex = (withDates[0] || visible[0] || { i: 0 }).i;
+      analyse();
+    }).catch(function (e) {
+      state.workbook = null; state.analysis = null;
+      state.error = /not_zip|not_xlsx|bad_zip/.test(e && e.message) ? 'import.error.not_xlsx' : 'import.error.read';
+    }).then(function () { state.busy = false; renderAll(); });
+  }
+
+  function analyse() {
+    var sheet = state.workbook.sheets[state.sheetIndex];
+    var a = G.analyseGrid(sheet.grid);
+    state.overrides = {};
     state.open = {};
-    renderAll();
+    if (a.error) { state.analysis = null; state.error = 'import.error.' + a.error; return; }
+    state.analysis = a;
+    state.error = null;
   }
 
   function renderImport() {
-    $('cols').textContent = Object.keys(DATA.mapping).map(function (k) { return DATA.mapping[k]; }).join(' · ');
     var box = $('import-result');
-    var r = state.imported;
-    if (!r) { box.innerHTML = ''; return; }
-    if (r.error) { box.innerHTML = '<p class="msg">' + esc(t(r.error, { cols: r.cols })) + '</p>'; return; }
-    var html = '<p class="msg okmsg summary-line">' + esc(t('import.summary', { rows: r.totalRows, ok: r.lessons.length, bad: r.rejected.length })) + '</p>';
-    html += '<h3>' + esc(t('import.rejectedTitle')) + '</h3>';
-    if (!r.rejected.length) html += '<p class="muted">' + esc(t('import.noRejected')) + '</p>';
-    else {
-      html += '<div class="scroll"><table><tr><th class="num">' + esc(t('import.row')) + '</th><th>' + esc(t('import.content')) + '</th><th>' + esc(t('import.reason')) + '</th></tr>';
-      r.rejected.forEach(function (x) {
-        var reasons = x.reasons.map(function (code) { return t('reason.' + code, { row: x.duplicateOf }); }).join(', ');
-        html += '<tr><td class="num">' + x.row + '</td><td><code>' + esc(x.cells.join(' | ')) + '</code></td><td>' + esc(reasons) + '</td></tr>';
-      });
-      html += '</table></div>';
+    var sheetRow = $('sheet-row');
+    if (state.workbook && state.workbook.sheets.length > 1) {
+      $('sheet').innerHTML = state.workbook.sheets.map(function (s, i) {
+        return '<option value="' + i + '"' + (i === state.sheetIndex ? ' selected' : '') + '>' + esc(s.name) + '</option>';
+      }).join('');
+      sheetRow.classList.remove('hidden');
+    } else sheetRow.classList.add('hidden');
+    if (state.busy) { box.innerHTML = '<p class="muted">' + esc(t('import.reading')) + '</p>'; return; }
+    if (state.error) { box.innerHTML = '<p class="msg">' + esc(t(state.error)) + '</p>'; return; }
+    var a = state.analysis;
+    if (!a) { box.innerHTML = ''; return; }
+    var sum = G.summarise(a, state.overrides);
+    var c = G.counts(a, state.overrides);
+    var html = '<p class="msg okmsg summary-line">' + esc(t('import.month')) + ': ' + esc(monthLabel(a.month)) + ' · ' +
+      esc(t('import.found', { lessons: a.lessons.length, entities: sum.length, confirm: c.confirm })) + '</p>';
+    html += '<p class="muted">' + esc(t('import.ignored', { n: a.ignored })) + '</p>';
+    if (a.aliases.length) {
+      html += '<h3>' + esc(t('import.aliases')) + '</h3><ul class="plain">' + a.aliases.map(function (x) { return '<li>' + esc(t('import.aliasLine', x)) + '</li>'; }).join('') + '</ul>';
     }
-    html += '<p><button class="btn" id="go-overview">' + esc(t('import.goOverview')) + '</button></p>';
+    if (a.unrecognised.length) {
+      html += '<h3>' + esc(t('import.unrecognised')) + '</h3><ul class="plain">' + a.unrecognised.map(function (u) { return '<li>' + swatch(u.fill) + ' ' + esc(u.ref) + ' · ' + esc(u.raw.replace(/\n/g, ' / ')) + '</li>'; }).join('') + '</ul>';
+    }
+    html += '<p><button class="btn" id="go-summary">' + esc(t('import.goSummary')) + '</button></p>';
     box.innerHTML = html;
-    $('go-overview').onclick = function () { selectTab('overview'); };
+    $('go-summary').onclick = function () { selectTab('summary'); };
   }
 
-  // ---------- overview (PB-02, PB-03, PB-04) ----------
-  function renderOverview() {
-    var has = state.imported && state.imported.lessons && state.imported.lessons.length;
-    $('overview-empty').classList.toggle('hidden', !!has);
-    $('overview-body').classList.toggle('hidden', !has);
-    if (!has) return;
+  // ---------- summary ----------
+  function renderSummary() {
+    var a = state.analysis;
+    $('summary-empty').classList.toggle('hidden', !!a);
+    $('summary-body').classList.toggle('hidden', !a);
+    if (!a) return;
+    var sum = G.summarise(a, state.overrides);
+    var c = G.counts(a, state.overrides);
+    $('summary-month').textContent = monthLabel(a.month);
+    var pend = $('summary-pending');
+    pend.textContent = t('summary.pending', { n: c.confirm });
+    pend.classList.toggle('hidden', !c.confirm);
+    $('copy-msg').textContent = state.copied ? t('summary.copied') : '';
 
-    var sel = $('month');
-    sel.innerHTML = C.monthsIn(state.imported.lessons).map(function (m) {
-      return '<option value="' + m + '"' + (m === state.month ? ' selected' : '') + '>' + esc(monthLabel(m)) + '</option>';
-    }).join('');
-    var dr = $('default-rate');
-    if (document.activeElement !== dr) dr.value = decimal(state.defaultRate);
-
-    var totals = C.monthlyTotals(state.imported.lessons, state.month);
-    var table = $('totals');
-    if (!totals.length) { table.innerHTML = '<tr><td class="empty">' + esc(t('overview.emptyMonth')) + '</td></tr>'; return; }
-
-    var html = '<tr><th>' + esc(t('overview.student')) + '</th><th class="num">' + esc(t('overview.lessons')) + '</th><th class="num">' + esc(t('overview.hours')) + '</th><th class="num hide-sm">' + esc(t('overview.decimal')) + '</th><th class="num">' + esc(t('overview.rate')) + '</th><th class="num">' + esc(t('overview.amount')) + '</th><th class="hide-sm"></th></tr>';
-    var sumMin = 0, sumAmount = 0, sumLessons = 0;
-    totals.forEach(function (s) {
-      var rate = rateFor(s.studentKey);
-      var amount = C.amountDue(s.minutes, rate);
-      sumMin += s.minutes; sumAmount += amount; sumLessons += s.lessons;
-      var open = state.open[s.studentKey];
-      html += '<tr><td>' + esc(s.student) + '</td><td class="num">' + s.lessons + '</td><td class="num">' + C.formatHHMM(s.minutes) + '</td><td class="num hide-sm">' + decimal(C.toDecimalHours(s.minutes)) + '</td>' +
-        '<td class="num"><input data-rate="' + esc(s.studentKey) + '" inputmode="decimal" value="' + decimal(rate) + '"></td>' +
-        '<td class="num">' + C.formatBRL(amount) + '</td>' +
-        '<td class="hide-sm"><button class="link" data-detail="' + esc(s.studentKey) + '">' + esc(t(open ? 'overview.hide' : 'overview.detail')) + '</button></td></tr>';
+    var html = '<tr><th>' + esc(t('summary.entity')) + '</th><th class="num">' + esc(t('summary.done')) + '</th><th class="num">' + esc(t('summary.late')) + '</th><th class="num">' + esc(t('summary.missed')) + '</th><th class="num">' + esc(t('summary.confirm')) + '</th><th class="num">' + esc(t('summary.billable')) + '</th><th class="hide-sm"></th></tr>';
+    var tot = { done: 0, late: 0, missed: 0, confirm: 0, billable: 0 };
+    sum.forEach(function (e) {
+      Object.keys(tot).forEach(function (k) { tot[k] += e[k]; });
+      var open = state.open[e.key];
+      html += '<tr><td>' + esc(e.entity) + '</td><td class="num">' + e.done + '</td><td class="num">' + (e.late || '') + '</td><td class="num">' + e.missed + '</td><td class="num">' + (e.confirm ? '<span class="pill wait">' + e.confirm + '</span>' : '') + '</td><td class="num"><b>' + e.billable + '</b></td>' +
+        '<td class="hide-sm"><button class="link" data-detail="' + esc(e.key) + '">' + esc(t(open ? 'summary.hide' : 'summary.detail')) + '</button></td></tr>';
       if (open) {
-        html += '<tr class="detail"><td colspan="7"><table><tr><th>' + esc(t('import.row')) + '</th><th>' + esc(t('overview.date')) + '</th><th>' + esc(t('overview.time')) + '</th><th class="num">' + esc(t('overview.hours')) + '</th><th>' + esc(t('overview.teacher')) + '</th><th>' + esc(t('overview.note')) + '</th></tr>' +
-          s.detail.map(function (l) { return '<tr><td>' + l.row + '</td><td>' + dateLabel(l.date) + '</td><td>' + l.start + '–' + l.end + '</td><td class="num">' + C.formatHHMM(l.minutes) + '</td><td>' + esc(l.teacher) + '</td><td>' + esc(l.note) + '</td></tr>'; }).join('') +
-          '</table></td></tr>';
+        html += '<tr class="detail"><td colspan="7"><table><tr><th>' + esc(t('summary.date')) + '</th><th>' + esc(t('summary.time')) + '</th><th>' + esc(t('summary.status')) + '</th><th>' + esc(t('summary.notes')) + '</th></tr>' +
+          e.lessons.map(function (l) {
+            var st = G.effectiveStatus(l, state.overrides);
+            var absent = (l.members || []).filter(function (m) { return m.absent; }).map(function (m) { return '<s>' + esc(m.name) + '</s> (' + esc(t('summary.absent')) + ')'; });
+            return '<tr><td>' + esc(dayLabel(l.date)) + '</td><td>' + esc((l.start || '') + (l.end ? '–' + l.end : '')) + '</td><td>' + swatch(l.fill) + ' ' + statusPill(st) + '</td><td>' + esc(l.notes.join(' · ')) + (absent.length ? ' ' + absent.join(', ') : '') + '</td></tr>';
+          }).join('') + '</table></td></tr>';
       }
     });
-    html += '<tr class="total"><td>' + esc(t('overview.total')) + '</td><td class="num">' + sumLessons + '</td><td class="num">' + C.formatHHMM(sumMin) + '</td><td class="num hide-sm">' + decimal(C.toDecimalHours(sumMin)) + '</td><td></td><td class="num">' + C.formatBRL(Math.round(sumAmount * 100) / 100) + '</td><td class="hide-sm"></td></tr>';
-    table.innerHTML = html;
-
-    table.querySelectorAll('input[data-rate]').forEach(function (inp) {
-      inp.onchange = function () {
-        var v = C.parseMoney(inp.value);
-        if (v === null) { inp.classList.add('bad'); inp.title = t('overview.invalidRate'); return; }
-        state.rates[inp.dataset.rate] = v; store('rates', state.rates); renderOverview();
-      };
+    html += '<tr class="total"><td>' + esc(t('summary.total')) + '</td><td class="num">' + tot.done + '</td><td class="num">' + (tot.late || '') + '</td><td class="num">' + tot.missed + '</td><td class="num">' + (tot.confirm || '') + '</td><td class="num">' + tot.billable + '</td><td class="hide-sm"></td></tr>';
+    $('summary').innerHTML = html;
+    $('summary').querySelectorAll('[data-detail]').forEach(function (b) {
+      b.onclick = function () { state.open[b.dataset.detail] = !state.open[b.dataset.detail]; renderSummary(); };
     });
-    table.querySelectorAll('[data-detail]').forEach(function (b) {
-      b.onclick = function () { state.open[b.dataset.detail] = !state.open[b.dataset.detail]; renderOverview(); };
+  }
+
+  function summaryTSV() {
+    var sum = G.summarise(state.analysis, state.overrides);
+    var head = [t('summary.entity'), t('summary.done'), t('summary.late'), t('summary.missed'), t('summary.confirm'), t('summary.billable')];
+    return [head].concat(sum.map(function (e) { return [e.entity, e.done, e.late, e.missed, e.confirm, e.billable]; }))
+      .map(function (r) { return r.join('\t'); }).join('\n');
+  }
+
+  // ---------- review (PB-14) ----------
+  function lessonLine(l, buttons) {
+    var st = G.effectiveStatus(l, state.overrides);
+    var decided = state.overrides[l.id];
+    var reason = l.reason ? ' <span class="muted">(' + esc(t('reason.' + l.reason)) + ')</span>' : '';
+    var html = '<div class="item">' + swatch(l.fill) + '<div class="item-main"><b>' + esc(l.entityShown || l.entity) + '</b> · ' + esc(dayLabel(l.date)) + ' ' + esc(l.start || '') + reason +
+      (l.notes && l.notes.length ? '<div class="muted">' + esc(l.notes.join(' · ')) + '</div>' : '') + '</div><div class="item-actions">';
+    if (decided) {
+      html += statusPill(st) + ' <button class="link" data-undo="' + esc(l.id) + '">' + esc(t('review.undo')) + '</button>';
+    } else {
+      html += buttons.map(function (b) { return '<button class="btn small ' + (b[2] || 'ghost') + '" data-set="' + esc(l.id) + '" data-val="' + b[0] + '">' + esc(t(b[1])) + '</button>'; }).join(' ');
+    }
+    return html + '</div></div>';
+  }
+
+  function renderReview() {
+    var a = state.analysis;
+    $('review-empty').classList.toggle('hidden', !!a);
+    $('review-body').classList.toggle('hidden', !a);
+    var badge = $('review-badge');
+    if (!a) { badge.classList.add('hidden'); return; }
+    var pending = G.counts(a, state.overrides).confirm;
+    badge.textContent = pending;
+    badge.classList.toggle('hidden', !pending);
+    var conf = a.lessons.filter(function (l) { return l.status === 'confirm'; });
+    var missed = a.lessons.filter(function (l) { return l.status === 'missed'; });
+    $('review-confirm').innerHTML = conf.length ? conf.map(function (l) { return lessonLine(l, [['done', 'review.markDone', ''], ['missed', 'review.markMissed'], ['late', 'review.markLate']]); }).join('') : '<p class="muted">' + esc(t('review.none')) + '</p>';
+    $('review-missed').innerHTML = missed.length ? missed.map(function (l) { return lessonLine(l, [['late', 'review.markLate']]); }).join('') : '<p class="muted">' + esc(t('review.none')) + '</p>';
+    $('review-unrec').innerHTML = a.unrecognised.length ? '<ul class="plain">' + a.unrecognised.map(function (u) { return '<li>' + swatch(u.fill) + ' ' + esc(dayLabel(u.date)) + ' ' + esc(u.start || '') + ' · ' + esc(u.raw.replace(/\n/g, ' / ')) + '</li>'; }).join('') + '</ul>' : '<p class="muted">' + esc(t('review.none')) + '</p>';
+    document.querySelectorAll('#review-body [data-set]').forEach(function (b) {
+      b.onclick = function () { state.overrides[b.dataset.set] = b.dataset.val; renderAll(); };
+    });
+    document.querySelectorAll('#review-body [data-undo]').forEach(function (b) {
+      b.onclick = function () { delete state.overrides[b.dataset.undo]; renderAll(); };
     });
   }
 
   // ---------- cross-check ----------
   function renderCompare() {
     var box = $('cmp-result');
-    if (!state.imported || !state.imported.lessons) { box.innerHTML = '<p class="empty">' + esc(t('compare.needImport')) + '</p>'; return; }
-    if (!state.reference) { box.innerHTML = ''; return; }
-    if (state.reference === 'invalid') { box.innerHTML = '<p class="msg">' + esc(t('compare.invalid')) + '</p>'; return; }
-    var totals = C.monthlyTotals(state.imported.lessons, '2026-10');
-    var res = C.compareTotals(totals, state.reference, 1);
+    if (!state.analysis) { box.innerHTML = '<p class="empty">' + esc(t('compare.needImport')) + '</p>'; return; }
+    if (!state.compareText) { box.innerHTML = ''; return; }
+    var res = G.compareCounts(G.summarise(state.analysis, state.overrides), state.compareText);
+    if (!res) { box.innerHTML = '<p class="msg">' + esc(t('compare.invalid')) + '</p>'; return; }
     var met = res.matchRate >= 95;
-    var html = '<p class="summary-line">' + esc(monthLabel('2026-10')) + ' · ' + esc(t('compare.result', { matched: res.matched, compared: res.compared, rate: res.matchRate })) +
+    var html = '<p class="summary-line">' + esc(t('compare.result', { matched: res.matched, compared: res.compared, rate: res.matchRate })) +
       ' <span class="pill ' + (met ? 'ok' : 'bad') + '">' + esc(t(met ? 'compare.goalMet' : 'compare.goalNotMet')) + '</span></p>';
-    html += '<p class="note warn">' + esc(t('compare.note')) + '</p>';
-    html += '<div class="scroll"><table><tr><th>' + esc(t('overview.student')) + '</th><th class="num">' + esc(t('compare.app')) + '</th><th class="num">' + esc(t('compare.manual')) + '</th><th class="num">' + esc(t('compare.diff')) + '</th><th>' + esc(t('compare.status')) + '</th></tr>';
+    html += '<div class="scroll"><table><tr><th>' + esc(t('summary.entity')) + '</th><th class="num">' + esc(t('compare.app')) + '</th><th class="num">' + esc(t('compare.manual')) + '</th><th>' + esc(t('compare.status')) + '</th></tr>';
     res.rows.forEach(function (r) {
-      var cls = r.status === 'match' ? 'ok' : 'bad';
-      html += '<tr><td>' + esc(r.student) + '</td><td class="num">' + (r.auto == null ? '–' : C.formatHHMM(r.auto)) + '</td><td class="num">' + (r.ref == null ? '–' : C.formatHHMM(r.ref)) + '</td><td class="num">' + (r.diff == null ? '–' : (r.diff > 0 ? '+' : r.diff < 0 ? '−' : '') + C.formatHHMM(Math.abs(r.diff))) + '</td><td><span class="pill ' + cls + '">' + esc(t('compare.status.' + r.status)) + '</span></td></tr>';
+      html += '<tr><td>' + esc(r.entity) + '</td><td class="num">' + (r.app == null ? '–' : r.app) + '</td><td class="num">' + (r.ref == null ? '–' : r.ref) + '</td><td><span class="pill ' + (r.status === 'match' ? 'ok' : 'bad') + '">' + esc(t('compare.status.' + r.status)) + '</span></td></tr>';
     });
     box.innerHTML = html + '</table></div>';
   }
 
-  function loadReference(text) {
-    var ref = C.parseReference(text);
-    state.reference = ref === null ? 'invalid' : ref;
-    renderCompare();
-  }
-
-  // ---------- spike SP-01 ----------
-  function renderSpike() {
-    var has = state.imported && state.imported.lessons && state.imported.lessons.length;
-    $('spike-empty').classList.toggle('hidden', !!has);
-    $('spike-body').classList.toggle('hidden', !has);
-    if (!has) return;
-    var sel = $('sp-student');
-    var current = sel.value;
-    var totals = C.monthlyTotals(state.imported.lessons, state.month);
-    sel.innerHTML = totals.map(function (s) { return '<option value="' + esc(s.studentKey) + '">' + esc(s.student) + '</option>'; }).join('');
-    if (current) sel.value = current;
-    if (!$('sp-out').classList.contains('hidden')) generateSpike();
-  }
-
-  function generateSpike() {
-    var totals = C.monthlyTotals(state.imported.lessons, state.month);
-    var s = totals.filter(function (x) { return x.studentKey === $('sp-student').value; })[0] || totals[0];
-    if (!s) return;
-    var amount = C.amountDue(s.minutes, rateFor(s.studentKey));
-    var pix = C.pixPayload({ key: $('sp-key').value.trim(), name: 'Flexion', city: 'Uberlandia', amount: amount, txid: 'FLX' + state.month.replace('-', '') + s.studentKey.replace(/\D/g, '') });
-    var monthPt = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(state.month + '-15T00:00:00Z'));
-    var msg = C.fillTemplate(I.messages['pt-BR']['spike.template'], { name: s.student, month: monthPt, lessons: s.lessons, hours: C.formatHHMM(s.minutes), amount: C.formatBRL(amount), pix: pix });
-    $('sp-pix').textContent = pix;
-    $('sp-msg').textContent = msg;
-    var phoneOk = C.normalizePhoneBR($('sp-phone').value);
-    $('sp-err').textContent = t('spike.invalidPhone');
-    $('sp-err').classList.toggle('hidden', !!phoneOk);
-    $('sp-link').classList.toggle('hidden', !phoneOk);
-    $('sp-link').href = C.whatsappLink($('sp-phone').value, msg);
-    $('sp-out').classList.remove('hidden');
-  }
-
   function renderAll() {
-    renderAccounts();
     renderImport();
-    renderOverview();
+    renderSummary();
+    renderReview();
     renderCompare();
-    renderSpike();
-    var msg = $('login-msg');
-    if (msg.dataset.key) msg.textContent = t(msg.dataset.key);
   }
 
   // ---------- events ----------
-  function readFile(input, cb) {
-    var f = input.files[0];
-    if (!f) return;
-    var reader = new FileReader();
-    reader.onload = function () { cb(String(reader.result)); input.value = ''; };
-    reader.readAsText(f, 'utf-8');
-  }
-
   $('lang').onchange = function () { state.locale = this.value; store('locale', state.locale); applyLocale(); };
-  $('google').onclick = function () { $('picker').classList.remove('hidden'); };
-  $('picker-cancel').onclick = function () { $('picker').classList.add('hidden'); };
-  $('logout').onclick = function () { showLogin(null); };
   document.querySelectorAll('.tabs button').forEach(function (b) { b.onclick = function () { selectTab(b.dataset.tab); }; });
-  $('load-sample').onclick = function () { doImport(DATA.sample); };
-  $('file').onchange = function () { readFile(this, doImport); };
-  $('paste-btn').onclick = function () { doImport($('paste').value); };
-  $('month').onchange = function () { state.month = this.value; state.open = {}; renderOverview(); renderSpike(); };
-  $('default-rate').onchange = function () {
-    var v = C.parseMoney(this.value);
-    if (v === null) { this.classList.add('bad'); return; }
-    this.classList.remove('bad');
-    state.defaultRate = v; store('defaultRate', v); renderOverview();
+  $('file').onchange = function () {
+    var f = this.files[0];
+    if (!f) return;
+    var input = this;
+    f.arrayBuffer().then(function (buf) { input.value = ''; openBytes(new Uint8Array(buf)); });
   };
-  $('cmp-sample').onclick = function () { loadReference(DATA.reference); };
-  $('cmp-file').onchange = function () { readFile(this, loadReference); };
-  $('sp-go').onclick = generateSpike;
-  $('sp-copy').onclick = function () {
-    var b = this;
-    try { navigator.clipboard.writeText($('sp-pix').textContent).catch(function () {}); } catch (e) { /* clipboard refused */ }
-    b.textContent = t('spike.copied');
-    setTimeout(function () { b.textContent = t('spike.copy'); }, 1500);
+  $('sample').onclick = function () { openBytes(bytesFromBase64(DATA.sampleXlsx)); };
+  $('sheet').onchange = function () { state.sheetIndex = +this.value; analyse(); renderAll(); };
+  $('cmp-run').onclick = function () { state.compareText = $('cmp-text').value; renderCompare(); };
+  $('copy').onclick = function () {
+    var text = summaryTSV();
+    try {
+      navigator.clipboard.writeText(text).then(function () { state.copied = true; renderSummary(); setTimeout(function () { state.copied = false; renderSummary(); }, 2500); }).catch(function () {});
+    } catch (e) { /* clipboard refused */ }
   };
 
   // ---------- start ----------
-  state.locale = load('locale') || I.defaultLocale;
-  state.rates = load('rates') || {};
-  var dr = load('defaultRate'); if (dr != null) state.defaultRate = dr;
+  state.locale = load('locale') || I.pickLocale(navigator.language);
   applyLocale();
-  showLogin(null);
+  selectTab('import');
 
-  // test hook used by the screenshot script
-  window.__flexion = { signIn: signIn, selectTab: selectTab, doImport: doImport, state: state, expire: function () { state.lastActivity = 0; checkSession(); } };
+  window.__flexion = { state: state, openBytes: openBytes, selectTab: selectTab, renderAll: renderAll };
 })();
 </script>
 </body>
