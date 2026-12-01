@@ -352,6 +352,21 @@
     return String(tpl).replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : '{' + k + '}'; });
   }
 
+  // PB-08 + PB-09: message sent to a student on WhatsApp, with the optional
+  // amount (lessons x price per lesson) and optional PIX copy-and-paste code.
+  function buildStatement(o) {
+    var amount = o.pricePerLesson != null ? Math.round(o.lessons * Math.round(o.pricePerLesson * 100)) / 100 : null;
+    var parts = [fillTemplate(o.templates.intro, { name: o.name, month: o.month, lessons: o.lessons })];
+    if (amount != null) parts.push(fillTemplate(o.templates.amount, { amount: formatBRL(amount) }));
+    var pix = null;
+    if (o.pixKey && amount != null) {
+      pix = pixPayload({ key: o.pixKey, name: o.merchant || 'Flexion', city: o.city || 'Uberlandia', amount: amount, txid: o.txid });
+      parts.push(fillTemplate(o.templates.pix, { pix: pix }));
+    }
+    parts.push(o.templates.end);
+    return { text: parts.join(' '), amount: amount, pix: pix };
+  }
+
   var api = {
     TIME_ZONE: TIME_ZONE,
     DEFAULT_MAPPING: DEFAULT_MAPPING,
@@ -374,7 +389,8 @@
     pixPayload: pixPayload,
     normalizePhoneBR: normalizePhoneBR,
     whatsappLink: whatsappLink,
-    fillTemplate: fillTemplate
+    fillTemplate: fillTemplate,
+    buildStatement: buildStatement
   };
 
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

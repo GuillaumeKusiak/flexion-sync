@@ -4,6 +4,7 @@
   var X = window.FlexionXlsx;
   var G = window.FlexionGrid;
   var I = window.FlexionI18n;
+  var C = window.FlexionCore;
   var DATA = window.FLEXION_DATA;
 
   var state = {
@@ -217,7 +218,48 @@
     box.innerHTML = html + '</table></div>';
   }
 
+  // ---------- WhatsApp and PIX (PB-08 + PB-09) ----------
+  function renderSend() {
+    var a = state.analysis;
+    $('send-empty').classList.toggle('hidden', !!a);
+    $('send-body').classList.toggle('hidden', !a);
+    if (!a) return;
+    var sel = $('sd-student');
+    var current = sel.value;
+    var sum = G.summarise(a, state.overrides);
+    sel.innerHTML = sum.map(function (e) { return '<option value="' + esc(e.key) + '">' + esc(e.entity) + '</option>'; }).join('');
+    if (current && sum.some(function (e) { return e.key === current; })) sel.value = current;
+    if (!$('sd-out').classList.contains('hidden')) prepareMessage();
+  }
+
+  function prepareMessage() {
+    var a = state.analysis;
+    var sum = G.summarise(a, state.overrides);
+    var e = sum.filter(function (x) { return x.key === $('sd-student').value; })[0] || sum[0];
+    if (!e) return;
+    var price = C.parseMoney($('sd-price').value);
+    var key = $('sd-key').value.trim();
+    var monthPt = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(a.month + '-15T12:00:00Z'));
+    var tpl = { intro: t('send.tpl.intro'), amount: t('send.tpl.amount'), pix: t('send.tpl.pix'), end: t('send.tpl.end') };
+    var st = C.buildStatement({ name: e.entity, month: monthPt, lessons: e.billable, pricePerLesson: price, pixKey: key || null, templates: tpl, txid: 'FLX' + a.month.replace('-', '') });
+    $('sd-msg').textContent = st.text;
+    $('sd-pix').textContent = st.pix || '';
+    $('sd-pix-box').classList.toggle('hidden', !st.pix);
+    var warn = [];
+    if (e.confirm) warn.push(t('send.pending', { n: e.confirm }));
+    if (key && price == null) warn.push(t('send.pixNeedsPrice'));
+    $('sd-warn').textContent = warn.join(' ');
+    $('sd-warn').classList.toggle('hidden', !warn.length);
+    var phoneOk = C.normalizePhoneBR($('sd-phone').value);
+    $('sd-err').textContent = t('send.invalidPhone');
+    $('sd-err').classList.toggle('hidden', !!phoneOk);
+    $('sd-link').classList.toggle('hidden', !phoneOk);
+    $('sd-link').href = C.whatsappLink($('sd-phone').value, st.text);
+    $('sd-out').classList.remove('hidden');
+  }
+
   function renderAll() {
+    renderSend();
     renderImport();
     renderSummary();
     renderReview();
@@ -235,6 +277,11 @@
   };
   $('sample').onclick = function () { openBytes(bytesFromBase64(DATA.sampleXlsx)); };
   $('sheet').onchange = function () { state.sheetIndex = +this.value; analyse(); renderAll(); };
+  $('sd-go').onclick = prepareMessage;
+  $('sd-copy').onclick = function () {
+    var b = this;
+    try { navigator.clipboard.writeText($('sd-msg').textContent).then(function () { b.textContent = t('send.copied'); setTimeout(function () { b.textContent = t('send.copy'); }, 1500); }).catch(function () {}); } catch (e) { /* clipboard refused */ }
+  };
   $('cmp-run').onclick = function () { state.compareText = $('cmp-text').value; renderCompare(); };
   $('copy').onclick = function () {
     var text = summaryTSV();

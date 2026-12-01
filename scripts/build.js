@@ -9,6 +9,7 @@ const safe = (s) => s.replace(/<\/script/gi, '<\\/script');
 const html = read('src/index.html')
   .replace('/*STYLE*/', () => read('src/style.css'))
   .replace('/*DATA*/', () => 'window.FLEXION_DATA = ' + JSON.stringify(data) + ';')
+  .replace('/*CORE*/', () => safe(read('src/core.js')))
   .replace('/*XLSX*/', () => safe(read('src/xlsx.js')))
   .replace('/*GRID*/', () => safe(read('src/grid.js')))
   .replace('/*I18N*/', () => safe(read('src/i18n.js')))

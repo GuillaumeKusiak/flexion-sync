@@ -133,6 +133,7 @@ s { color: var(--muted); }
   <button data-tab="summary" data-i18n="nav.summary"></button>
   <button data-tab="review"><span data-i18n="nav.review"></span> <span id="review-badge" class="badge hidden"></span></button>
   <button data-tab="compare" data-i18n="nav.compare"></button>
+  <button data-tab="send" data-i18n="nav.send"></button>
   <button data-tab="rules" data-i18n="nav.rules"></button>
 </nav>
 
@@ -191,6 +192,33 @@ s { color: var(--muted); }
   <div id="cmp-result"></div>
 </section>
 
+<!-- PB-08 + PB-09: WhatsApp message with optional amount and PIX code -->
+<section id="tab-send" class="card tab">
+  <h2 data-i18n="send.title"></h2>
+  <p data-i18n="send.text"></p>
+  <div id="send-empty" class="empty" data-i18n="send.empty"></div>
+  <div id="send-body">
+    <div class="grid">
+      <label><span data-i18n="send.student"></span><select id="sd-student"></select></label>
+      <label><span data-i18n="send.phone"></span><input id="sd-phone" inputmode="tel" placeholder="(34) 99999-0000"></label>
+      <label><span data-i18n="send.price"></span><input id="sd-price" inputmode="decimal" placeholder="95,00"></label>
+      <label><span data-i18n="send.pixKey"></span><input id="sd-key" placeholder="financeiro@flexion.com.br"></label>
+    </div>
+    <button id="sd-go" class="btn" data-i18n="send.generate"></button>
+    <div id="sd-out" class="hidden">
+      <p id="sd-warn" class="note warn hidden"></p>
+      <h3 data-i18n="send.message"></h3>
+      <p id="sd-msg" class="bubble"></p>
+      <div id="sd-pix-box" class="hidden"><h3 data-i18n="send.pixCode"></h3><code id="sd-pix" class="block"></code></div>
+      <p id="sd-err" class="msg hidden"></p>
+      <div class="row">
+        <a id="sd-link" class="btn wa" target="_blank" rel="noopener" data-i18n="send.open"></a>
+        <button id="sd-copy" class="btn ghost" data-i18n="send.copy"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="tab-rules" class="card tab">
   <h2 data-i18n="rules.title"></h2>
   <p data-i18n="rules.text"></p>
@@ -209,6 +237,405 @@ s { color: var(--muted); }
 <footer data-i18n="footer.text"></footer>
 
 <script>window.FLEXION_DATA = {"sampleXlsx":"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"};</script>
+<script>/*
+ * Flexion Sync - core logic (Sprint 1)
+ * Runs in the browser (window.FlexionCore) and in Node (require) so the
+ * same code is used by the demo and by the unit tests.
+ */
+(function (root) {
+  'use strict';
+
+  var TIME_ZONE = 'America/Sao_Paulo';
+  var MAX_LESSON_MINUTES = 6 * 60;
+
+  // Column names expected in the Google Sheet. Kept in config/sheet-mapping.json
+  // as well; the copy here is the fallback when no mapping is given.
+  var DEFAULT_MAPPING = {
+    date: 'Data',
+    start: 'Início',
+    end: 'Fim',
+    student: 'Aluno',
+    teacher: 'Professor',
+    note: 'Observação'
+  };
+
+  function stripAccents(s) {
+    return String(s).normalize('NFD').replace(/[̀-ͯ]/g, '');
+  }
+
+  function headerKey(s) {
+    return stripAccents(s).trim().toLowerCase().replace(/\s+/g, ' ');
+  }
+
+  // ---------- CSV ----------
+
+  function detectDelimiter(firstLine) {
+    var commas = (firstLine.match(/,/g) || []).length;
+    var semis = (firstLine.match(/;/g) || []).length;
+    var tabs = (firstLine.match(/\t/g) || []).length;
+    if (tabs > commas && tabs > semis) return '\t';
+    return semis > commas ? ';' : ',';
+  }
+
+  function parseCSV(text) {
+    text = String(text || '').replace(/^﻿/, '');
+    if (!text.trim()) return [];
+    var delim = detectDelimiter(text.split(/\r?\n/)[0]);
+    var rows = [];
+    var row = [];
+    var field = '';
+    var inQuotes = false;
+    for (var i = 0; i < text.length; i++) {
+      var c = text[i];
+      if (inQuotes) {
+        if (c === '"') {
+          if (text[i + 1] === '"') { field += '"'; i++; }
+          else inQuotes = false;
+        } else field += c;
+      } else if (c === '"') {
+        inQuotes = true;
+      } else if (c === delim) {
+        row.push(field); field = '';
+      } else if (c === '\n' || c === '\r') {
+        if (c === '\r' && text[i + 1] === '\n') i++;
+        row.push(field); rows.push(row); row = []; field = '';
+      } else field += c;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows;
+  }
+
+  // ---------- dates and times ----------
+
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+
+  function isRealDate(y, m, d) {
+    if (m < 1 || m > 12 || d < 1) return false;
+    var days = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    return d <= days;
+  }
+
+  // Converts an instant to the local date and time in São Paulo.
+  function toSaoPaulo(date) {
+    var parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: TIME_ZONE, year: 'numeric', month: '2-digit', day: '2-digit',
+      hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+    }).formatToParts(date);
+    var o = {};
+    parts.forEach(function (p) { o[p.type] = p.value; });
+    return { date: o.year + '-' + o.month + '-' + o.day, time: o.hour + ':' + o.minute };
+  }
+
+  // Accepts 31/10/2026, 31-10-2026, 2026-10-31 or an ISO instant
+  // (2026-11-01T01:00:00Z), which is converted to São Paulo local time.
+  function parseDate(value) {
+    var s = String(value || '').trim();
+    var m;
+    if (/^\d{4}-\d{2}-\d{2}T/.test(s)) {
+      var d = new Date(s);
+      if (isNaN(d.getTime())) return null;
+      return toSaoPaulo(d);
+    }
+    if ((m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})$/))) {
+      var dd = +m[1], mm = +m[2], yy = +m[3];
+      return isRealDate(yy, mm, dd) ? { date: yy + '-' + pad(mm) + '-' + pad(dd) } : null;
+    }
+    if ((m = s.match(/^(\d{4})-(\d{2})-(\d{2})$/))) {
+      return isRealDate(+m[1], +m[2], +m[3]) ? { date: s } : null;
+    }
+    return null;
+  }
+
+  // Accepts 18:30, 18h30, 18h, 18.30 -> minutes since midnight
+  function parseTime(value) {
+    var s = String(value || '').trim().toLowerCase();
+    var m = s.match(/^(\d{1,2})(?:[:h.](\d{2}))?h?$/);
+    if (!m) return null;
+    var h = +m[1], min = m[2] ? +m[2] : 0;
+    if (h > 23 || min > 59) return null;
+    if (!m[2] && !/h$/.test(s)) return null; // a bare "18" is ambiguous
+    return h * 60 + min;
+  }
+
+  function minutesToClock(min) { return pad(Math.floor(min / 60)) + ':' + pad(min % 60); }
+
+  // ---------- names ----------
+
+  function cleanName(s) { return String(s || '').trim().replace(/\s+/g, ' '); }
+  function nameKey(s) { return headerKey(cleanName(s)); }
+
+  // ---------- import (PB-01) ----------
+
+  function importSchedule(text, mapping) {
+    mapping = mapping || DEFAULT_MAPPING;
+    var rows = parseCSV(text);
+    var result = { lessons: [], rejected: [], totalRows: 0, missingColumns: [] };
+    if (!rows.length) return result;
+
+    var header = rows[0].map(headerKey);
+    var idx = {};
+    Object.keys(mapping).forEach(function (k) { idx[k] = header.indexOf(headerKey(mapping[k])); });
+    ['date', 'start', 'end', 'student'].forEach(function (k) {
+      if (idx[k] < 0) result.missingColumns.push(mapping[k]);
+    });
+    if (result.missingColumns.length) return result;
+
+    var seen = {};
+    for (var r = 1; r < rows.length; r++) {
+      var cells = rows[r];
+      if (cells.every(function (c) { return !String(c).trim(); })) continue; // blank line
+      result.totalRows++;
+      var get = function (k) { return idx[k] >= 0 ? (cells[idx[k]] || '') : ''; };
+      var reasons = [];
+      var student = cleanName(get('student'));
+      var d = parseDate(get('date'));
+      var startRaw = get('start');
+      var start = parseTime(startRaw);
+      if (start === null && d && d.time && !String(startRaw).trim()) start = parseTime(d.time);
+      var end = parseTime(get('end'));
+
+      if (!student) reasons.push('missing_student');
+      if (!d) reasons.push('invalid_date');
+      if (start === null) reasons.push('invalid_start');
+      if (end === null) reasons.push('invalid_end');
+      if (start !== null && end !== null) {
+        if (end <= start) reasons.push('end_before_start');
+        else if (end - start > MAX_LESSON_MINUTES) reasons.push('too_long');
+      }
+      var rowNumber = r + 1; // row number as seen in Google Sheets
+      if (!reasons.length) {
+        var key = [d.date, start, end, nameKey(student)].join('|');
+        if (seen[key]) reasons.push('duplicate');
+        else seen[key] = rowNumber;
+      }
+      if (reasons.length) {
+        result.rejected.push({ row: rowNumber, cells: cells, reasons: reasons,
+          duplicateOf: reasons.indexOf('duplicate') >= 0 ? seen[[d.date, start, end, nameKey(student)].join('|')] : null });
+        continue;
+      }
+      result.lessons.push({
+        row: rowNumber,
+        date: d.date,
+        month: d.date.slice(0, 7),
+        start: minutesToClock(start),
+        end: minutesToClock(end),
+        minutes: end - start,
+        student: student,
+        studentKey: nameKey(student),
+        teacher: cleanName(get('teacher')),
+        note: cleanName(get('note'))
+      });
+    }
+    return result;
+  }
+
+  function monthsIn(lessons) {
+    var set = {};
+    lessons.forEach(function (l) { set[l.month] = true; });
+    return Object.keys(set).sort().reverse();
+  }
+
+  // ---------- hours (PB-02) ----------
+
+  // Until PB-06 (counting rules) exists, every lesson row counts as taught.
+  function monthlyTotals(lessons, month) {
+    var by = {};
+    lessons.forEach(function (l) {
+      if (l.month !== month) return;
+      if (!by[l.studentKey]) by[l.studentKey] = { studentKey: l.studentKey, student: l.student, lessons: 0, minutes: 0, detail: [] };
+      var e = by[l.studentKey];
+      e.spellings = e.spellings || {};
+      e.spellings[l.student] = (e.spellings[l.student] || 0) + 1;
+      by[l.studentKey].lessons++;
+      by[l.studentKey].minutes += l.minutes;
+      by[l.studentKey].detail.push(l);
+    });
+    return Object.keys(by).map(function (k) {
+      // show the spelling used most often in the sheet
+      var e = by[k];
+      e.student = Object.keys(e.spellings).sort(function (a, b) { return e.spellings[b] - e.spellings[a]; })[0];
+      delete e.spellings;
+      return e;
+    })
+      .sort(function (a, b) { return a.student.localeCompare(b.student, 'pt-BR'); });
+  }
+
+  function formatHHMM(minutes) {
+    return Math.floor(minutes / 60) + ':' + pad(minutes % 60);
+  }
+
+  function toDecimalHours(minutes) {
+    return Math.round(minutes / 60 * 100) / 100;
+  }
+
+  // ---------- amount (PB-04) ----------
+
+  // Works in cents to avoid floating point errors.
+  function amountDue(minutes, ratePerHour) {
+    var rateCents = Math.round(Number(ratePerHour) * 100);
+    if (!isFinite(rateCents) || rateCents < 0) return null;
+    return Math.round(minutes * rateCents / 60) / 100;
+  }
+
+  function parseMoney(value) {
+    var s = String(value == null ? '' : value).trim().replace(/[R$\s]/g, '');
+    if (!s) return null;
+    if (s.indexOf(',') >= 0) s = s.replace(/\./g, '').replace(',', '.');
+    var n = Number(s);
+    return isFinite(n) && n >= 0 ? Math.round(n * 100) / 100 : null;
+  }
+
+  function formatBRL(value) {
+    return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }).format(value);
+  }
+
+  // ---------- comparison with manual totals ----------
+
+  // Reference hours may be written "12,5", "12.5" or "12:30".
+  function parseHours(value) {
+    var s = String(value || '').trim();
+    var m = s.match(/^(\d+):(\d{2})$/);
+    if (m) return +m[1] * 60 + +m[2];
+    s = s.replace(',', '.');
+    var n = Number(s);
+    return s !== '' && isFinite(n) ? Math.round(n * 60) : null;
+  }
+
+  function parseReference(text) {
+    var rows = parseCSV(text);
+    if (!rows.length) return [];
+    var header = rows[0].map(headerKey);
+    var iName = header.indexOf('aluno');
+    var iHours = header.indexOf('horas');
+    if (iName < 0 || iHours < 0) return null;
+    return rows.slice(1).filter(function (r) { return r[iName] && r[iName].trim(); })
+      .map(function (r) { return { student: cleanName(r[iName]), studentKey: nameKey(r[iName]), minutes: parseHours(r[iHours]) }; });
+  }
+
+  function compareTotals(totals, reference, toleranceMinutes) {
+    var tol = toleranceMinutes == null ? 1 : toleranceMinutes;
+    var ref = {};
+    reference.forEach(function (r) { ref[r.studentKey] = r; });
+    var rows = [];
+    var matched = 0;
+    totals.forEach(function (t) {
+      var r = ref[t.studentKey];
+      if (!r) { rows.push({ student: t.student, auto: t.minutes, ref: null, diff: null, status: 'missing_in_reference' }); return; }
+      var diff = t.minutes - r.minutes;
+      var ok = Math.abs(diff) <= tol;
+      if (ok) matched++;
+      rows.push({ student: t.student, auto: t.minutes, ref: r.minutes, diff: diff, status: ok ? 'match' : 'diff' });
+      delete ref[t.studentKey];
+    });
+    Object.keys(ref).forEach(function (k) {
+      rows.push({ student: ref[k].student, auto: null, ref: ref[k].minutes, diff: null, status: 'missing_in_app' });
+    });
+    var compared = rows.length;
+    return { rows: rows, matched: matched, compared: compared,
+      matchRate: compared ? Math.round(matched / compared * 1000) / 10 : 0 };
+  }
+
+  // ---------- spike SP-01: PIX copy-and-paste and WhatsApp link ----------
+
+  function crc16(str) {
+    // CRC-16/CCITT-FALSE, as required by the BR Code (EMV QRCPS) spec
+    var crc = 0xFFFF;
+    var bytes = unescape(encodeURIComponent(str));
+    for (var i = 0; i < bytes.length; i++) {
+      crc ^= bytes.charCodeAt(i) << 8;
+      for (var j = 0; j < 8; j++) {
+        crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) : (crc << 1);
+        crc &= 0xFFFF;
+      }
+    }
+    return ('0000' + crc.toString(16).toUpperCase()).slice(-4);
+  }
+
+  function tlv(id, value) {
+    var v = String(value);
+    return id + pad(v.length) + v;
+  }
+
+  function pixText(s, max) {
+    return stripAccents(String(s || '')).replace(/[^A-Za-z0-9 .\-]/g, '').trim().slice(0, max);
+  }
+
+  function pixPayload(opts) {
+    var account = tlv('00', 'br.gov.bcb.pix') + tlv('01', opts.key);
+    var payload = tlv('00', '01') +
+      tlv('26', account) +
+      tlv('52', '0000') +
+      tlv('53', '986') +
+      (opts.amount != null ? tlv('54', Number(opts.amount).toFixed(2)) : '') +
+      tlv('58', 'BR') +
+      tlv('59', pixText(opts.name, 25)) +
+      tlv('60', pixText(opts.city, 15)) +
+      tlv('62', tlv('05', opts.txid ? pixText(opts.txid, 25).replace(/[ .\-]/g, '') : '***')) +
+      '6304';
+    return payload + crc16(payload);
+  }
+
+  function normalizePhoneBR(phone) {
+    var d = String(phone || '').replace(/\D/g, '');
+    if (d.length === 10 || d.length === 11) d = '55' + d;
+    return /^55\d{10,11}$/.test(d) ? d : null;
+  }
+
+  function whatsappLink(phone, message) {
+    var p = normalizePhoneBR(phone);
+    var base = 'https://wa.me/' + (p || '');
+    return base + '?text=' + encodeURIComponent(message);
+  }
+
+  function fillTemplate(tpl, vars) {
+    return String(tpl).replace(/\{(\w+)\}/g, function (_, k) { return vars[k] != null ? vars[k] : '{' + k + '}'; });
+  }
+
+  // PB-08 + PB-09: message sent to a student on WhatsApp, with the optional
+  // amount (lessons x price per lesson) and optional PIX copy-and-paste code.
+  function buildStatement(o) {
+    var amount = o.pricePerLesson != null ? Math.round(o.lessons * Math.round(o.pricePerLesson * 100)) / 100 : null;
+    var parts = [fillTemplate(o.templates.intro, { name: o.name, month: o.month, lessons: o.lessons })];
+    if (amount != null) parts.push(fillTemplate(o.templates.amount, { amount: formatBRL(amount) }));
+    var pix = null;
+    if (o.pixKey && amount != null) {
+      pix = pixPayload({ key: o.pixKey, name: o.merchant || 'Flexion', city: o.city || 'Uberlandia', amount: amount, txid: o.txid });
+      parts.push(fillTemplate(o.templates.pix, { pix: pix }));
+    }
+    parts.push(o.templates.end);
+    return { text: parts.join(' '), amount: amount, pix: pix };
+  }
+
+  var api = {
+    TIME_ZONE: TIME_ZONE,
+    DEFAULT_MAPPING: DEFAULT_MAPPING,
+    parseCSV: parseCSV,
+    parseDate: parseDate,
+    parseTime: parseTime,
+    toSaoPaulo: toSaoPaulo,
+    importSchedule: importSchedule,
+    monthsIn: monthsIn,
+    monthlyTotals: monthlyTotals,
+    formatHHMM: formatHHMM,
+    toDecimalHours: toDecimalHours,
+    amountDue: amountDue,
+    parseMoney: parseMoney,
+    formatBRL: formatBRL,
+    parseHours: parseHours,
+    parseReference: parseReference,
+    compareTotals: compareTotals,
+    crc16: crc16,
+    pixPayload: pixPayload,
+    normalizePhoneBR: normalizePhoneBR,
+    whatsappLink: whatsappLink,
+    fillTemplate: fillTemplate,
+    buildStatement: buildStatement
+  };
+
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else root.FlexionCore = api;
+})(typeof window !== 'undefined' ? window : this);
+</script>
 <script>/*
  * Flexion Sync - minimal .xlsx reader (Sprint 2)
  * Reads what the schedule needs from a Google Sheets export: cell text,
@@ -740,6 +1167,27 @@ s { color: var(--muted); }
       'nav.review': 'A verificar',
       'nav.compare': 'Conferência',
       'nav.rules': 'Regras',
+      'nav.send': 'WhatsApp e PIX',
+      'send.title': 'Enviar o resumo do mês a um aluno',
+      'send.text': 'Prepara a mensagem no WhatsApp com o número de aulas do mês. O valor e o código PIX são opcionais: o boleto continua sendo o meio de pagamento principal.',
+      'send.empty': 'Importe primeiro a planilha.',
+      'send.student': 'Aluno ou grupo',
+      'send.phone': 'Telefone (com DDD)',
+      'send.price': 'Valor por aula (R$, opcional)',
+      'send.pixKey': 'Chave PIX da escola (opcional)',
+      'send.generate': 'Preparar a mensagem',
+      'send.message': 'Mensagem',
+      'send.pixCode': 'PIX copia e cola',
+      'send.open': 'Abrir no WhatsApp',
+      'send.copy': 'Copiar a mensagem',
+      'send.copied': 'Copiada',
+      'send.invalidPhone': 'Telefone inválido: use DDD + número.',
+      'send.pending': 'Atenção: {n} aulas deste aluno ainda estão a confirmar.',
+      'send.pixNeedsPrice': 'O código PIX precisa de um valor por aula.',
+      'send.tpl.intro': 'Olá, {name}! Em {month} você teve {lessons} aulas na Flexion.',
+      'send.tpl.amount': 'Valor: {amount}.',
+      'send.tpl.pix': 'PIX copia e cola: {pix}',
+      'send.tpl.end': 'Obrigado!',
 
       'import.title': 'Importar a planilha do mês',
       'import.step1': 'No Google Sheets: Arquivo → Fazer download → Microsoft Excel (.xlsx).',
@@ -844,6 +1292,27 @@ s { color: var(--muted); }
       'nav.review': 'À vérifier',
       'nav.compare': 'Comparaison',
       'nav.rules': 'Règles',
+      'nav.send': 'WhatsApp et PIX',
+      'send.title': 'Envoyer le récapitulatif du mois à un élève',
+      'send.text': 'Prépare le message WhatsApp avec le nombre de cours du mois. Le montant et le code PIX sont facultatifs : le boleto reste le moyen de paiement principal.',
+      'send.empty': 'Importez d’abord le planning.',
+      'send.student': 'Élève ou groupe',
+      'send.phone': 'Téléphone (avec indicatif régional)',
+      'send.price': 'Prix par cours (R$, facultatif)',
+      'send.pixKey': 'Clé PIX de l’école (facultatif)',
+      'send.generate': 'Préparer le message',
+      'send.message': 'Message',
+      'send.pixCode': 'PIX copier-coller',
+      'send.open': 'Ouvrir dans WhatsApp',
+      'send.copy': 'Copier le message',
+      'send.copied': 'Copié',
+      'send.invalidPhone': 'Téléphone invalide : indicatif régional + numéro.',
+      'send.pending': 'Attention : {n} cours de cet élève sont encore à confirmer.',
+      'send.pixNeedsPrice': 'Le code PIX a besoin d’un prix par cours.',
+      'send.tpl.intro': 'Olá, {name}! Em {month} você teve {lessons} aulas na Flexion.',
+      'send.tpl.amount': 'Valor: {amount}.',
+      'send.tpl.pix': 'PIX copia e cola: {pix}',
+      'send.tpl.end': 'Obrigado!',
 
       'import.title': 'Importer le planning du mois',
       'import.step1': 'Dans Google Sheets : Fichier → Télécharger → Microsoft Excel (.xlsx).',
@@ -948,6 +1417,27 @@ s { color: var(--muted); }
       'nav.review': 'To check',
       'nav.compare': 'Cross-check',
       'nav.rules': 'Rules',
+      'nav.send': 'WhatsApp and PIX',
+      'send.title': 'Send the month’s summary to a student',
+      'send.text': 'Prepares the WhatsApp message with the number of lessons of the month. Amount and PIX code are optional: the boleto stays the main payment method.',
+      'send.empty': 'Import the schedule first.',
+      'send.student': 'Student or group',
+      'send.phone': 'Phone (with area code)',
+      'send.price': 'Price per lesson (R$, optional)',
+      'send.pixKey': 'School PIX key (optional)',
+      'send.generate': 'Prepare the message',
+      'send.message': 'Message',
+      'send.pixCode': 'PIX copy-and-paste',
+      'send.open': 'Open in WhatsApp',
+      'send.copy': 'Copy the message',
+      'send.copied': 'Copied',
+      'send.invalidPhone': 'Invalid phone number: area code + number.',
+      'send.pending': 'Note: {n} lessons of this student are still to confirm.',
+      'send.pixNeedsPrice': 'The PIX code needs a price per lesson.',
+      'send.tpl.intro': 'Olá, {name}! Em {month} você teve {lessons} aulas na Flexion.',
+      'send.tpl.amount': 'Valor: {amount}.',
+      'send.tpl.pix': 'PIX copia e cola: {pix}',
+      'send.tpl.end': 'Obrigado!',
 
       'import.title': 'Import the month’s schedule',
       'import.step1': 'In Google Sheets: File → Download → Microsoft Excel (.xlsx).',
@@ -1060,6 +1550,7 @@ s { color: var(--muted); }
   var X = window.FlexionXlsx;
   var G = window.FlexionGrid;
   var I = window.FlexionI18n;
+  var C = window.FlexionCore;
   var DATA = window.FLEXION_DATA;
 
   var state = {
@@ -1273,7 +1764,48 @@ s { color: var(--muted); }
     box.innerHTML = html + '</table></div>';
   }
 
+  // ---------- WhatsApp and PIX (PB-08 + PB-09) ----------
+  function renderSend() {
+    var a = state.analysis;
+    $('send-empty').classList.toggle('hidden', !!a);
+    $('send-body').classList.toggle('hidden', !a);
+    if (!a) return;
+    var sel = $('sd-student');
+    var current = sel.value;
+    var sum = G.summarise(a, state.overrides);
+    sel.innerHTML = sum.map(function (e) { return '<option value="' + esc(e.key) + '">' + esc(e.entity) + '</option>'; }).join('');
+    if (current && sum.some(function (e) { return e.key === current; })) sel.value = current;
+    if (!$('sd-out').classList.contains('hidden')) prepareMessage();
+  }
+
+  function prepareMessage() {
+    var a = state.analysis;
+    var sum = G.summarise(a, state.overrides);
+    var e = sum.filter(function (x) { return x.key === $('sd-student').value; })[0] || sum[0];
+    if (!e) return;
+    var price = C.parseMoney($('sd-price').value);
+    var key = $('sd-key').value.trim();
+    var monthPt = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(a.month + '-15T12:00:00Z'));
+    var tpl = { intro: t('send.tpl.intro'), amount: t('send.tpl.amount'), pix: t('send.tpl.pix'), end: t('send.tpl.end') };
+    var st = C.buildStatement({ name: e.entity, month: monthPt, lessons: e.billable, pricePerLesson: price, pixKey: key || null, templates: tpl, txid: 'FLX' + a.month.replace('-', '') });
+    $('sd-msg').textContent = st.text;
+    $('sd-pix').textContent = st.pix || '';
+    $('sd-pix-box').classList.toggle('hidden', !st.pix);
+    var warn = [];
+    if (e.confirm) warn.push(t('send.pending', { n: e.confirm }));
+    if (key && price == null) warn.push(t('send.pixNeedsPrice'));
+    $('sd-warn').textContent = warn.join(' ');
+    $('sd-warn').classList.toggle('hidden', !warn.length);
+    var phoneOk = C.normalizePhoneBR($('sd-phone').value);
+    $('sd-err').textContent = t('send.invalidPhone');
+    $('sd-err').classList.toggle('hidden', !!phoneOk);
+    $('sd-link').classList.toggle('hidden', !phoneOk);
+    $('sd-link').href = C.whatsappLink($('sd-phone').value, st.text);
+    $('sd-out').classList.remove('hidden');
+  }
+
   function renderAll() {
+    renderSend();
     renderImport();
     renderSummary();
     renderReview();
@@ -1291,6 +1823,11 @@ s { color: var(--muted); }
   };
   $('sample').onclick = function () { openBytes(bytesFromBase64(DATA.sampleXlsx)); };
   $('sheet').onchange = function () { state.sheetIndex = +this.value; analyse(); renderAll(); };
+  $('sd-go').onclick = prepareMessage;
+  $('sd-copy').onclick = function () {
+    var b = this;
+    try { navigator.clipboard.writeText($('sd-msg').textContent).then(function () { b.textContent = t('send.copied'); setTimeout(function () { b.textContent = t('send.copy'); }, 1500); }).catch(function () {}); } catch (e) { /* clipboard refused */ }
+  };
   $('cmp-run').onclick = function () { state.compareText = $('cmp-text').value; renderCompare(); };
   $('copy').onclick = function () {
     var text = summaryTSV();

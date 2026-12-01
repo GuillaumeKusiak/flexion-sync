@@ -27,6 +27,7 @@
   <button data-tab="summary" data-i18n="nav.summary"></button>
   <button data-tab="review"><span data-i18n="nav.review"></span> <span id="review-badge" class="badge hidden"></span></button>
   <button data-tab="compare" data-i18n="nav.compare"></button>
+  <button data-tab="send" data-i18n="nav.send"></button>
   <button data-tab="rules" data-i18n="nav.rules"></button>
 </nav>
 
@@ -85,6 +86,33 @@
   <div id="cmp-result"></div>
 </section>
 
+<!-- PB-08 + PB-09: WhatsApp message with optional amount and PIX code -->
+<section id="tab-send" class="card tab">
+  <h2 data-i18n="send.title"></h2>
+  <p data-i18n="send.text"></p>
+  <div id="send-empty" class="empty" data-i18n="send.empty"></div>
+  <div id="send-body">
+    <div class="grid">
+      <label><span data-i18n="send.student"></span><select id="sd-student"></select></label>
+      <label><span data-i18n="send.phone"></span><input id="sd-phone" inputmode="tel" placeholder="(34) 99999-0000"></label>
+      <label><span data-i18n="send.price"></span><input id="sd-price" inputmode="decimal" placeholder="95,00"></label>
+      <label><span data-i18n="send.pixKey"></span><input id="sd-key" placeholder="financeiro@flexion.com.br"></label>
+    </div>
+    <button id="sd-go" class="btn" data-i18n="send.generate"></button>
+    <div id="sd-out" class="hidden">
+      <p id="sd-warn" class="note warn hidden"></p>
+      <h3 data-i18n="send.message"></h3>
+      <p id="sd-msg" class="bubble"></p>
+      <div id="sd-pix-box" class="hidden"><h3 data-i18n="send.pixCode"></h3><code id="sd-pix" class="block"></code></div>
+      <p id="sd-err" class="msg hidden"></p>
+      <div class="row">
+        <a id="sd-link" class="btn wa" target="_blank" rel="noopener" data-i18n="send.open"></a>
+        <button id="sd-copy" class="btn ghost" data-i18n="send.copy"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <section id="tab-rules" class="card tab">
   <h2 data-i18n="rules.title"></h2>
   <p data-i18n="rules.text"></p>
@@ -103,6 +131,7 @@
 <footer data-i18n="footer.text"></footer>
 
 <script>/*DATA*/</script>
+<script>/*CORE*/</script>
 <script>/*XLSX*/</script>
 <script>/*GRID*/</script>
 <script>/*I18N*/</script>
